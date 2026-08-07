@@ -1,0 +1,8 @@
+.idea/
+.vscode/
+uploads/cv/
+uploads/cvs/
+uploads/reports/
+*.log
+.DS_Store
+Thumbs.db
