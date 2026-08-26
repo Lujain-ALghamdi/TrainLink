@@ -6,6 +6,16 @@
 
 A multi-role web platform that connects students, universities, and companies around cooperative training placements — covering opportunity postings, applications, supervision visits, attendance, reports, and performance ratings, each behind a role-specific dashboard.
 
+# 🌐 Live Website
+
+Visit TrainLink Website
+
+Experience the TrainLink platform live and explore its cooperative training features.
+
+# 🖼️ Project Poster
+
+<p align="center"> <img src="poster/poster.png" alt="TrainLink Project Poster" width="850"> </p>
+
 ## Overview
 
 TrainLink coordinates the full lifecycle of a cooperative training (internship) program across four distinct roles: **students** browse and apply to opportunities, track their schedule, and submit reports; **training supervisors** (companies) post opportunities, review applications, and evaluate student performance; **academic supervisors** track assigned students, schedule visits, and review submissions; and **university administrators** manage student rosters, synchronization, and program-wide statistics and reporting.
