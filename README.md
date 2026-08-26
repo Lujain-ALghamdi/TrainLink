@@ -8,13 +8,14 @@ A multi-role web platform that connects students, universities, and companies ar
 
 # 🌐 Live Website
 
-Visit TrainLink Website
+[Visit TrainLink Website](https://trainlink.freedev.app/) 
+
 
 Experience the TrainLink platform live and explore its cooperative training features.
 
 # 🖼️ Project Poster
 
-<p align="center"> <img src="poster/poster.png" alt="TrainLink Project Poster" width="850"> </p>
+<img width="1024" height="1536" alt="poster" src="https://github.com/user-attachments/assets/8b4716c8-b729-49c1-b0a7-a480dd6871eb" />
 
 ## Overview
 
@@ -85,10 +86,6 @@ trainlink/
 - **Training supervisors** can post opportunities, review applications, and evaluate student reports.
 - **Academic supervisors** can view their assigned students, schedule visits, and review submissions.
 - **University administrators** can manage student records, synchronization, and view statistics.
-
-## Demo
-
-See `poster/poster.png` and `docs/TrainLink-Documentation.pdf` for a full walkthrough, and `diagrams/` for use-case diagrams per role. Recorded demo videos exist but are not included in this repository due to their file size.
 
 ## Future Improvements
 
