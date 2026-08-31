@@ -60,7 +60,7 @@ $visits_json = json_encode($visits_data);
 <style>
 /* Calendar specific styles from original html */
 .calendar-container { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); margin-bottom: 30px; }
-.visit-card { background: #f8f9fa; border-left: 4px solid #1D4231; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+.visit-card { background: #f8f9fa; border-left: 4px solid #1C4A64; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
 .visit-upcoming { border-left-color: #28a745; }
 .visit-completed { border-left-color: #6c757d; }
 .visit-cancelled { border-left-color: #dc3545; }
@@ -71,7 +71,7 @@ $visits_json = json_encode($visits_data);
 .status-completed { background: #e2e3e5; color: #383d41; }
 .fc-event { cursor: pointer; }
 .fc-toolbar-title { font-size: 1.5rem !important; }
-.upload-report-btn { background: #1D4231; border-color: #1D4231; color: white; padding: 10px 20px; font-weight: bold; }
+.upload-report-btn { background: #1C4A64; border-color: #1C4A64; color: white; padding: 10px 20px; font-weight: bold; }
 .upload-report-btn:hover { background: #153524; border-color: #153524; color: white; }
 </style>
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">

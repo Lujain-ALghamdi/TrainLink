@@ -80,9 +80,8 @@ include 'includes/header.php';
 ?>
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
+    <div class="jumbotron jumbotron-fluid hero-bg position-relative overlay-bottom" style="margin-bottom: 90px;">
+        <div class="container text-center py-5" style="position: relative; z-index: 1;">
             <h1 class="text-white display-1">Sign In</h1>
             <div class="d-inline-flex text-white mb-5">
                 <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
@@ -97,7 +96,7 @@ include 'includes/header.php';
     <div class="container-fluid px-0 py-5">
         <div class="row justify-content-center bg-image mx-0 mb-5">
             <div class="col-lg-6 py-5">
-                <div class="bg-white p-5 my-5">
+                <div class="card p-5 my-5">
                     <h1 class="text-center mb-4">Sign In</h1>
 
                     <!-- Error Messages Placeholder -->

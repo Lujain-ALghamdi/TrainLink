@@ -27,6 +27,9 @@
     <!-- Customized Bootstrap Stylesheet -->
     <link href="css/style.css" rel="stylesheet">
 
+    <!-- TrainLink Theme (design tokens, dark mode, components) -->
+    <link href="css/trainlink-theme.css" rel="stylesheet">
+
     <style>
         body,
         * {
@@ -56,17 +59,23 @@
                     </a>
                     <a href="contact.php" class="nav-item nav-link" style="font-family: cairo"> Contact Us </a>
                 </div>
-                <?php if(!isset($_SESSION['user_id'])): ?>
-                <a href="signup.php" class="btn btn-primary py-2 px-4 d-none d-lg-block"
-                    style="font-family: cairo">Sign
-                    Up</a>
-                <a href="signin.php" class="btn btn-primary py-2 px-4 d-none d-lg-block ml-3"
-                    style="font-family: cairo">Sign
-                    In</a>
-                <?php else: ?>
-                <a href="logout.php" class="btn btn-danger py-2 px-4 d-none d-lg-block"
-                    style="font-family: cairo">Logout</a>
-                <?php endif; ?>
+                <div class="d-flex align-items-center">
+                    <button type="button" class="theme-toggle mr-3" aria-label="Switch to dark mode" aria-pressed="false">
+                        <i class="fa fa-moon"></i>
+                        <i class="fa fa-sun"></i>
+                    </button>
+                    <?php if(!isset($_SESSION['user_id'])): ?>
+                    <a href="signup.php" class="btn btn-primary py-2 px-4 d-none d-lg-block"
+                        style="font-family: cairo">Sign
+                        Up</a>
+                    <a href="signin.php" class="btn btn-primary py-2 px-4 d-none d-lg-block ml-3"
+                        style="font-family: cairo">Sign
+                        In</a>
+                    <?php else: ?>
+                    <a href="logout.php" class="btn btn-danger py-2 px-4 d-none d-lg-block"
+                        style="font-family: cairo">Logout</a>
+                    <?php endif; ?>
+                </div>
             </div>
         </nav>
     </div>

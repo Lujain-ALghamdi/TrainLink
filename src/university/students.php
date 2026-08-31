@@ -20,11 +20,11 @@ try {
 ?>
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
+    <div class="jumbotron jumbotron-fluid hero-bg position-relative overlay-bottom" style="margin-bottom: 90px;">
+        <div class="container text-center py-5" style="position: relative; z-index: 1;">
             <h1 class="text-white display-1">Students</h1>
             <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" >Home</a></p>
+                <p class="m-0 text-uppercase"><a class="text-white" href="students.php">Home</a></p>
                 <i class="fa fa-angle-double-right pt-1 px-3"></i>
                 <p class="m-0 text-uppercase">Students</p>
             </div>
@@ -47,12 +47,17 @@ try {
                     <?php endif; ?>
                 </div>
                 <div class="col-lg-2">
-                    <a style="background-color: #53B687;border: 1px solid #53B687;color: #FFF" class="btn btn-primary"
-                        href="add_student.php"><i class="fa fa-plus"></i> Add Student</a>
+                    <a class="btn btn-primary" href="add_student.php"><i class="fa fa-plus"></i> Add Student</a>
                 </div>
             </div>
-            <div class="">
-                <div class="card">
+            <?php if (empty($students)): ?>
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa fa-user-graduate"></i></div>
+                    <h5>No students found</h5>
+                    <p>Students you add will appear here.</p>
+                </div>
+            <?php else: ?>
+            <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table user-table no-wrap">
@@ -70,11 +75,6 @@ try {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if (empty($students)): ?>
-                                        <tr>
-                                            <td colspan="8" class="text-center">No students found.</td>
-                                        </tr>
-                                    <?php else: ?>
                                         <?php foreach ($students as $index => $stu): ?>
                                             <tr>
                                                 <td><?php echo $index + 1; ?></td>
@@ -105,16 +105,15 @@ try {
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
-<?php if (isset($_GET['msg'])): ?>
-    <script>alert("<?php echo htmlspecialchars($_GET['msg']); ?>");</script>
-<?php endif; ?>
-                                    <?php endif; ?>
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                </div>
             </div>
+            <?php if (isset($_GET['msg'])): ?>
+                <script>alert("<?php echo htmlspecialchars($_GET['msg']); ?>");</script>
+            <?php endif; ?>
+            <?php endif; ?>
         </div>
     </div>
     <!-- Category End -->

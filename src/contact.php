@@ -13,9 +13,8 @@ include 'includes/header.php';
 ?>
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
+    <div class="jumbotron jumbotron-fluid hero-bg position-relative overlay-bottom" style="margin-bottom: 90px;">
+        <div class="container text-center py-5" style="position: relative; z-index: 1;">
             <h1 class="text-white display-1">Contact Us</h1>
             <div class="d-inline-flex text-white mb-5">
                 <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
@@ -27,11 +26,11 @@ include 'includes/header.php';
     <!-- Header End -->
 
     <!-- Contact Start -->
-    <div class="container-fluid py-5" dir="rtl">
+    <div class="container-fluid py-5">
         <div class="container py-5">
             <div class="row align-items-center">
-                <div class="col-lg-5 mb-5 mb-lg-0">
-                    <div class="bg-light d-flex flex-column justify-content-center px-5" style="height: 450px;">
+                <div class="col-lg-5 mb-5 mb-lg-0 reveal">
+                    <div class="card d-flex flex-column justify-content-center px-5" style="height: 450px;">
                         <div class="d-flex align-items-center mb-5">
                             <div class="btn-icon bg-primary mr-4">
                                 <i class="fa fa-2x fa-map-marker-alt text-white"></i>
@@ -53,11 +52,11 @@ include 'includes/header.php';
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-7">
+                <div class="col-lg-7 reveal">
                     <div class="section-title position-relative mb-4">
-                        <h6 class="position-relative text-secondary text-uppercase pb-2" style="text-align: right;">Need
+                        <h6 class="position-relative text-secondary text-uppercase pb-2">Need
                             Help?</h6>
-                        <h1 class="display-4" style="text-align: right;">Send a Message</h1>
+                        <h1 class="display-4">Send a Message</h1>
                     </div>
 
                     <?php if ($message): ?>

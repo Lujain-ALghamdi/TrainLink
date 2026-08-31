@@ -104,42 +104,42 @@ $cv_file_path = $student['cv_file_path'] ? '../uploads/' . htmlspecialchars($stu
                                 <div class="mb-5 py-3" style="background-color: #F6F7F9 !important;padding: 10px; border-radius: 8px;">
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Name:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">Name:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $full_name; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Email:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">Email:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $email; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Phone:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">Phone:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $phone ?: 'Not provided'; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Academic Number:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">Academic Number:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $academic_id; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">GPA:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">GPA:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $gpa; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Specialization:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">Specialization:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $specialization; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Address:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">Address:</h4>
                                         <h6 class="m-0" style="font-family: cairo"><?php echo $address ?: 'Not provided'; ?></h6>
                                     </div>
                                     <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
                                         style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">CV:</h4>
+                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1C4A64;">CV:</h4>
                                         <h6 class="m-0" style="font-family: cairo">
                                             <?php if ($student['cv_file_path']): ?>
                                                 <a href="<?php echo $cv_file_path; ?>" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa fa-download"></i> Download</a>

@@ -39,6 +39,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
     <!-- Customized Bootstrap Stylesheet -->
     <link href="../css/style.css" rel="stylesheet">
+
+    <!-- TrainLink Theme (design tokens, dark mode, components) -->
+    <link href="../css/trainlink-theme.css" rel="stylesheet">
     <style>
         .rating {
             display: inline-block;
@@ -85,7 +88,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .rating:not(:hover) label input:checked~.icon,
         .rating:hover label:hover input~.icon {
-            color: #1D4231;
+            color: #1C4A64;
         }
 
         .rating label input:focus:not(:checked)~.icon:last-child {
@@ -143,6 +146,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         </span>
                     </a>
                 </div>
+
+                <button type="button" class="theme-toggle mr-3" aria-label="Switch to dark mode" aria-pressed="false">
+                    <i class="fa fa-moon"></i>
+                    <i class="fa fa-sun"></i>
+                </button>
 
                 <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
                     <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: cairo">

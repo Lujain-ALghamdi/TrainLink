@@ -82,12 +82,12 @@ include 'includes/header.php';
 
         .detail-sidebar .list-group-item h6 {
             font-weight: bold;
-            color: #333;
+            color: var(--text-primary, #333);
             margin-bottom: 0;
         }
 
         .detail-sidebar .list-group-item span {
-            color: #555;
+            color: var(--text-secondary, #555);
             text-align: right;
             font-size: 0.95rem;
         }
@@ -98,7 +98,7 @@ include 'includes/header.php';
             font-weight: bold;
             margin-top: 25px;
             margin-bottom: 20px;
-            color: #1D4231;
+            color: #1C4A64;
         }
 
         /* Lists (Requirements & Outcomes) */
@@ -130,8 +130,8 @@ include 'includes/header.php';
         }
     </style>
 
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
+    <div class="jumbotron jumbotron-fluid hero-bg position-relative overlay-bottom" style="margin-bottom: 90px;">
+        <div class="container text-center py-5" style="position: relative; z-index: 1;">
             <h1 class="text-white display-1">Opportunity Details</h1>
             <div class="d-inline-flex text-white mb-5">
                 <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
@@ -198,7 +198,7 @@ include 'includes/header.php';
                     </div>
 
                     <div class="col-lg-4 mt-5 mt-lg-0">
-                        <div class="mb-5 py-3 px-3 detail-sidebar" style="background-color: #F6F7F9 !important; border-radius: 8px;">
+                        <div class="mb-5 py-3 px-3 detail-sidebar card" style="border-radius: 8px;">
                             <h3 class="py-3 px-2 m-0" style="text-align: left; font-weight: bold;">Summary</h3>
 
                             <ul class="list-group" style="border-radius: 8px; overflow: hidden;">

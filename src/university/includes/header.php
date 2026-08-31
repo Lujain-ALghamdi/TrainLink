@@ -27,6 +27,9 @@ $page_title = isset($page_title) ? $page_title : "TrainLink - University Admin";
 
     <!-- Customized Bootstrap Stylesheet -->
     <link href="../css/style.css" rel="stylesheet">
+
+    <!-- TrainLink Theme (design tokens, dark mode, components) -->
+    <link href="../css/trainlink-theme.css" rel="stylesheet">
     <style>
         body, * {
             font-family: 'Open Sans', sans-serif;
@@ -58,6 +61,10 @@ $page_title = isset($page_title) ? $page_title : "TrainLink - University Admin";
                     <a href="statistics_reports.php" class="nav-item nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'statistics_reports.php' ? 'active' : ''; ?>">Reports</a>
                     <a href="view_ratings.php" class="nav-item nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'view_ratings.php' ? 'active' : ''; ?>">Ratings</a>
                 </div>
+                <button type="button" class="theme-toggle mr-3" aria-label="Switch to dark mode" aria-pressed="false">
+                    <i class="fa fa-moon"></i>
+                    <i class="fa fa-sun"></i>
+                </button>
                 <form action="../logout.php" method="post" onsubmit="return confirm('Are you sure you want to log out?')">
                     <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: Cairo">Logout</button>
                 </form>

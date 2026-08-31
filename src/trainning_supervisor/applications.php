@@ -1,21 +1,15 @@
 <?php
-session_start();
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'training_supervisor') {
-    header("Location: ../signin.php");
-    exit();
-}
-include '../database/db.php';
-$supervisor_id = $_SESSION['user_id'];
+include 'includes/header.php';
 
 // Handle Accept Request
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accept_request_id'])) {
     $app_id = $_POST['accept_request_id'];
-    
+
     // Fetch student_id and opportunity_title before update
     $stmt = $pdo->prepare("
-        SELECT app.student_id, o.title as opportunity_title 
-        FROM applications app 
-        JOIN opportunities o ON app.opportunity_id = o.id 
+        SELECT app.student_id, o.title as opportunity_title
+        FROM applications app
+        JOIN opportunities o ON app.opportunity_id = o.id
         WHERE app.id = ? AND o.training_supervisor_id = ?
     ");
     $stmt->execute([$app_id, $supervisor_id]);
@@ -23,15 +17,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accept_request_id']))
 
     if ($app_info) {
         $stmt = $pdo->prepare("
-            UPDATE applications 
-            SET status = 'accepted' 
+            UPDATE applications
+            SET status = 'accepted'
             WHERE id = ?
         ");
         $stmt->execute([$app_id]);
 
         // Create notification for the student
         $notif_stmt = $pdo->prepare("
-            INSERT INTO notifications (user_id, title, message, link) 
+            INSERT INTO notifications (user_id, title, message, link)
             VALUES (?, ?, ?, ?)
         ");
         $title = "Application Accepted";
@@ -51,9 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reject_request_id']) 
 
     // Fetch student_id and opportunity_title before update
     $stmt = $pdo->prepare("
-        SELECT app.student_id, o.title as opportunity_title 
-        FROM applications app 
-        JOIN opportunities o ON app.opportunity_id = o.id 
+        SELECT app.student_id, o.title as opportunity_title
+        FROM applications app
+        JOIN opportunities o ON app.opportunity_id = o.id
         WHERE app.id = ? AND o.training_supervisor_id = ?
     ");
     $stmt->execute([$app_id, $supervisor_id]);
@@ -61,15 +55,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reject_request_id']) 
 
     if ($app_info) {
         $stmt = $pdo->prepare("
-            UPDATE applications 
-            SET status = 'rejected', notes = ? 
+            UPDATE applications
+            SET status = 'rejected', notes = ?
             WHERE id = ?
         ");
         $stmt->execute([$reason, $app_id]);
 
         // Create notification for the student
         $notif_stmt = $pdo->prepare("
-            INSERT INTO notifications (user_id, title, message, link) 
+            INSERT INTO notifications (user_id, title, message, link)
             VALUES (?, ?, ?, ?)
         ");
         $title = "Application Rejected";
@@ -84,14 +78,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reject_request_id']) 
 
 // Fetch Applications
 $stmt = $pdo->prepare("
-    SELECT app.id as application_id, app.status, app.notes as rejection_reason, 
+    SELECT app.id as application_id, app.status, app.notes as rejection_reason,
            s.user_id as student_id, u.full_name as student_name, u.email as student_email,
            o.title as opportunity_title, s.gpa, s.specialization, s.cv_file_path
-    FROM applications app 
-    JOIN students s ON app.student_id = s.user_id 
-    JOIN users u ON s.user_id = u.id 
-    JOIN opportunities o ON app.opportunity_id = o.id 
-    WHERE o.training_supervisor_id = ? 
+    FROM applications app
+    JOIN students s ON app.student_id = s.user_id
+    JOIN users u ON s.user_id = u.id
+    JOIN opportunities o ON app.opportunity_id = o.id
+    WHERE o.training_supervisor_id = ?
     ORDER BY app.applied_at DESC
 ");
 $stmt->execute([$supervisor_id]);
@@ -111,72 +105,21 @@ foreach ($all_applications as $app) {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="utf-8">
-    <title>TrainLink</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="Free HTML Templates" name="keywords">
-    <meta content="Free HTML Templates" name="description">
-
-    <link href="img/favicon.ico" rel="icon">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200&display=swap" rel="stylesheet">
-    <link href="../css/owl.carousel.min.css" rel="stylesheet">
-    <link href="../css/style.css" rel="stylesheet">
     <style>
-        body, * {
-            direction: ltr !important;
-            text-align: left !important;
-        }
         .nav-tabs .nav-link {
-            color: #1D4231;
+            color: #1C4A64;
             font-family: 'Cairo', sans-serif;
             font-weight: 600;
         }
         .nav-tabs .nav-link.active {
-            color: #53B687;
+            color: var(--accent, #60A7D3);
             border-color: #dee2e6 #dee2e6 #fff;
         }
     </style>
-</head>
-
-<body>
-
-    <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0 px-lg-5">
-            <a href="../index.php" class="navbar-brand ml-lg-3">
-                <h1 class="m-0 text-uppercase" style="font-family: cairo;color: #1D4231">TrainLink</h1>
-            </a>
-            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
-                <div class="navbar-nav mx-auto py-0">
-                    <a href="profile.php" style="font-family: cairo" class="nav-item nav-link">Profile</a>
-                    <a href="opportunities.php" style="font-family: cairo" class="nav-item nav-link">Manage Opportunities</a>
-                    <a href="applications.php" style="font-family: cairo" class="nav-item nav-link active">Student Requests</a>
-                    <a href="student_performance.php" style="font-family: cairo" class="nav-item nav-link">Student Performance</a>
-                    <a href="visits.php" style="font-family: cairo" class="nav-item nav-link">Supervisor Visits</a>
-                </div>
-                <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
-                    <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: cairo">Logout</button>
-                </form>
-                <script>
-                    function confirmLogout() {
-                        return confirm("Are you sure you want to logout?");
-                    }
-                </script>
-            </div>
-        </nav>
-    </div>
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;" dir="ltr">
+    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
         <div class="container text-center py-5">
             <h1 class="text-white display-1">Student Requests</h1>
             <div class="d-inline-flex text-white mb-5">
@@ -189,7 +132,7 @@ foreach ($all_applications as $app) {
     <!-- Header End -->
 
     <!-- Applications Tabs Start -->
-    <div class="container-fluid py-5" dir="ltr">
+    <div class="container-fluid py-5">
         <div class="container pt-5 pb-3">
             <div class="text-center mb-5">
                 <h5 class="text-primary text-uppercase mb-3" style="letter-spacing: 5px;">Manage Requests</h5>
@@ -215,6 +158,13 @@ foreach ($all_applications as $app) {
             <div class="tab-content" id="myTabContent">
                 <!-- New Requests Tab -->
                 <div class="tab-pane fade show active" id="new" role="tabpanel" aria-labelledby="new-tab">
+                    <?php if (count($new_requests) === 0): ?>
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fa fa-inbox"></i></div>
+                            <h5>No new requests</h5>
+                            <p>Student applications for your opportunities will show up here.</p>
+                        </div>
+                    <?php else: ?>
                     <div class="card">
                         <div class="card-body">
                             <div class="table-responsive">
@@ -233,44 +183,48 @@ foreach ($all_applications as $app) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php if(count($new_requests) > 0): ?>
-                                            <?php $i = 1; foreach($new_requests as $req): ?>
-                                            <tr>
-                                                <td><?php echo $i++; ?></td>
-                                                <td><a href="student_details.php?id=<?php echo $req['student_id']; ?>"><?php echo htmlspecialchars($req['student_name']); ?></a></td>
-                                                <td><?php echo htmlspecialchars($req['student_email']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['specialization']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['gpa']); ?> GPA</td>
-                                                <td>
-                                                    <?php if($req['cv_file_path']): ?>
-                                                    <a href="../<?php echo htmlspecialchars($req['cv_file_path']); ?>" target="_blank"><i class="fa fa-download"></i> CV</a>
-                                                    <?php else: ?>
-                                                    N/A
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
-                                                <td>Pending</td>
-                                                <td class="d-flex" style="gap: 5px;">
-                                                    <form method="POST" action="applications.php" style="display:inline;" onsubmit="return confirm('Are you sure you want to accept this request?');">
-                                                        <input type="hidden" name="accept_request_id" value="<?php echo $req['application_id']; ?>">
-                                                        <button type="submit" style="background-color: green; border: 1px solid green; color: #FFF; padding: 10px 20px; font-family: 'Cairo';" class="btn btn-success"><i class="fa fa-check"></i> Accept</button>
-                                                    </form>
-                                                    <button onclick="openRejectModal(<?php echo $req['application_id']; ?>)" style="background-color: red; border: 1px solid red; color: #FFF; padding: 10px 20px; font-family: 'Cairo';" class="btn btn-danger"><i class="fa fa-trash"></i> Reject</button>
-                                                </td>
-                                            </tr>
-                                            <?php endforeach; ?>
-                                        <?php else: ?>
-                                            <tr><td colspan="9" class="text-center">No new requests.</td></tr>
-                                        <?php endif; ?>
+                                        <?php $i = 1; foreach($new_requests as $req): ?>
+                                        <tr>
+                                            <td><?php echo $i++; ?></td>
+                                            <td><a href="student_details.php?id=<?php echo $req['student_id']; ?>"><?php echo htmlspecialchars($req['student_name']); ?></a></td>
+                                            <td><?php echo htmlspecialchars($req['student_email']); ?></td>
+                                            <td><?php echo htmlspecialchars($req['specialization']); ?></td>
+                                            <td><?php echo htmlspecialchars($req['gpa']); ?> GPA</td>
+                                            <td>
+                                                <?php if($req['cv_file_path']): ?>
+                                                <a href="../<?php echo htmlspecialchars($req['cv_file_path']); ?>" target="_blank"><i class="fa fa-download"></i> CV</a>
+                                                <?php else: ?>
+                                                N/A
+                                                <?php endif; ?>
+                                            </td>
+                                            <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
+                                            <td><span class="badge badge-secondary">Pending</span></td>
+                                            <td class="d-flex" style="gap: 5px;">
+                                                <form method="POST" action="applications.php" style="display:inline;" onsubmit="return confirm('Are you sure you want to accept this request?');">
+                                                    <input type="hidden" name="accept_request_id" value="<?php echo $req['application_id']; ?>">
+                                                    <button type="submit" class="btn btn-success btn-sm" style="font-family: 'Cairo';"><i class="fa fa-check"></i> Accept</button>
+                                                </form>
+                                                <button onclick="openRejectModal(<?php echo $req['application_id']; ?>)" class="btn btn-danger btn-sm" style="font-family: 'Cairo';"><i class="fa fa-times"></i> Reject</button>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Accepted Requests Tab -->
                 <div class="tab-pane fade" id="accepted" role="tabpanel" aria-labelledby="accepted-tab">
+                    <?php if (count($accepted_requests) === 0): ?>
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fa fa-user-check"></i></div>
+                            <h5>No accepted requests yet</h5>
+                            <p>Students you accept will be listed here.</p>
+                        </div>
+                    <?php else: ?>
                     <div class="card">
                         <div class="card-body">
                             <div class="table-responsive">
@@ -288,37 +242,41 @@ foreach ($all_applications as $app) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php if(count($accepted_requests) > 0): ?>
-                                            <?php $i = 1; foreach($accepted_requests as $req): ?>
-                                            <tr>
-                                                <td><?php echo $i++; ?></td>
-                                                <td><a href="student_details.php?id=<?php echo $req['student_id']; ?>"><?php echo htmlspecialchars($req['student_name']); ?></a></td>
-                                                <td><?php echo htmlspecialchars($req['student_email']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['specialization']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['gpa']); ?> GPA</td>
-                                                <td>
-                                                    <?php if($req['cv_file_path']): ?>
-                                                    <a href="../<?php echo htmlspecialchars($req['cv_file_path']); ?>" target="_blank"><i class="fa fa-download"></i> CV</a>
-                                                    <?php else: ?>
-                                                    N/A
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
-                                                <td><span class="badge badge-success">Accepted</span></td>
-                                            </tr>
-                                            <?php endforeach; ?>
-                                        <?php else: ?>
-                                            <tr><td colspan="8" class="text-center">No accepted requests.</td></tr>
-                                        <?php endif; ?>
+                                        <?php $i = 1; foreach($accepted_requests as $req): ?>
+                                        <tr>
+                                            <td><?php echo $i++; ?></td>
+                                            <td><a href="student_details.php?id=<?php echo $req['student_id']; ?>"><?php echo htmlspecialchars($req['student_name']); ?></a></td>
+                                            <td><?php echo htmlspecialchars($req['student_email']); ?></td>
+                                            <td><?php echo htmlspecialchars($req['specialization']); ?></td>
+                                            <td><?php echo htmlspecialchars($req['gpa']); ?> GPA</td>
+                                            <td>
+                                                <?php if($req['cv_file_path']): ?>
+                                                <a href="../<?php echo htmlspecialchars($req['cv_file_path']); ?>" target="_blank"><i class="fa fa-download"></i> CV</a>
+                                                <?php else: ?>
+                                                N/A
+                                                <?php endif; ?>
+                                            </td>
+                                            <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
+                                            <td><span class="badge badge-success">Accepted</span></td>
+                                        </tr>
+                                        <?php endforeach; ?>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Rejected Requests Tab -->
                 <div class="tab-pane fade" id="rejected" role="tabpanel" aria-labelledby="rejected-tab">
+                    <?php if (count($rejected_requests) === 0): ?>
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fa fa-user-times"></i></div>
+                            <h5>No rejected requests</h5>
+                            <p>Requests you decline will be listed here along with your reason.</p>
+                        </div>
+                    <?php else: ?>
                     <div class="card">
                         <div class="card-body">
                             <div class="table-responsive">
@@ -337,34 +295,31 @@ foreach ($all_applications as $app) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php if(count($rejected_requests) > 0): ?>
-                                            <?php $i = 1; foreach($rejected_requests as $req): ?>
-                                            <tr>
-                                                <td><?php echo $i++; ?></td>
-                                                <td><a href="student_details.php?id=<?php echo $req['student_id']; ?>"><?php echo htmlspecialchars($req['student_name']); ?></a></td>
-                                                <td><?php echo htmlspecialchars($req['student_email']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['specialization']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['gpa']); ?> GPA</td>
-                                                <td>
-                                                    <?php if($req['cv_file_path']): ?>
-                                                    <a href="../<?php echo htmlspecialchars($req['cv_file_path']); ?>" target="_blank"><i class="fa fa-download"></i> CV</a>
-                                                    <?php else: ?>
-                                                    N/A
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
-                                                <td><span class="badge badge-danger">Rejected</span></td>
-                                                <td><?php echo htmlspecialchars($req['rejection_reason']); ?></td>
-                                            </tr>
-                                            <?php endforeach; ?>
-                                        <?php else: ?>
-                                            <tr><td colspan="9" class="text-center">No rejected requests.</td></tr>
-                                        <?php endif; ?>
+                                        <?php $i = 1; foreach($rejected_requests as $req): ?>
+                                        <tr>
+                                            <td><?php echo $i++; ?></td>
+                                            <td><a href="student_details.php?id=<?php echo $req['student_id']; ?>"><?php echo htmlspecialchars($req['student_name']); ?></a></td>
+                                            <td><?php echo htmlspecialchars($req['student_email']); ?></td>
+                                            <td><?php echo htmlspecialchars($req['specialization']); ?></td>
+                                            <td><?php echo htmlspecialchars($req['gpa']); ?> GPA</td>
+                                            <td>
+                                                <?php if($req['cv_file_path']): ?>
+                                                <a href="../<?php echo htmlspecialchars($req['cv_file_path']); ?>" target="_blank"><i class="fa fa-download"></i> CV</a>
+                                                <?php else: ?>
+                                                N/A
+                                                <?php endif; ?>
+                                            </td>
+                                            <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
+                                            <td><span class="badge badge-danger">Rejected</span></td>
+                                            <td><?php echo htmlspecialchars($req['rejection_reason']); ?></td>
+                                        </tr>
+                                        <?php endforeach; ?>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -395,30 +350,6 @@ foreach ($all_applications as $app) {
         </div>
     </div>
 
-    <!-- Footer Start -->
-    <div class="container-fluid text-white-50 border-top py-4" style="border-color: rgba(256, 256, 256, .1) !important;background-color: #1C4A64">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
-                    <p class="m-0">All rights reserved &copy; <a class="text-white" href="#">TrainLink</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/easing.min.js"></script>
-    <script src="../js/waypoints.min.js"></script>
-    <script src="../js/counterup.min.js"></script>
-    <script src="../js/owl.carousel.min.js"></script>
-    <script src="../js/main.js"></script>
-
     <script>
         function openRejectModal(id) {
             $('#rejectRequestId').val(id);
@@ -426,6 +357,5 @@ foreach ($all_applications as $app) {
             $('#rejectModal').modal('show');
         }
     </script>
-</body>
 
-</html>
+<?php include 'includes/footer.php'; ?>
