@@ -1,17 +1,11 @@
 <?php
-session_start();
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'training_supervisor') {
-    header("Location: ../signin.php");
-    exit();
-}
-include '../database/db.php';
-$supervisor_id = $_SESSION['user_id'];
+include 'includes/header.php';
 
 // Fetch Visits
 $stmt = $pdo->prepare("
-    SELECT v.id, v.scheduled_date as date, v.status, IFNULL(v.notes, 'No additional notes provided.') as description, 
+    SELECT v.id, v.scheduled_date as date, v.status, IFNULL(v.notes, 'No additional notes provided.') as description,
            '60 minutes' as duration, 'Company Office' as location,
-           u.full_name as supervisor, 
+           u.full_name as supervisor,
            CONCAT('Visit from ', u.full_name) as title
     FROM visits v
     JOIN users u ON v.academic_supervisor_id = u.id
@@ -31,35 +25,13 @@ foreach ($visits as $v) {
 
 $visits_json = json_encode($visits);
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="utf-8">
-    <title>TrainLink</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="Free HTML Templates" name="keywords">
-    <meta content="Free HTML Templates" name="description">
-
-    <link href="img/favicon.ico" rel="icon">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200&display=swap" rel="stylesheet">
-
-    <!-- Calendar CSS -->
+    <!-- Calendar CSS (page-specific library, not part of the shared theme) -->
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
-    <link href="../css/owl.carousel.min.css" rel="stylesheet">
-    <link href="../css/style.css" rel="stylesheet">
-    
-    <style>
-        body, * {
-            direction: ltr !important;
-            text-align: left !important;
-        }
 
+    <style>
         .calendar-container {
-            background: white;
+            background: var(--surface, #fff);
             border-radius: 10px;
             padding: 20px;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
@@ -67,8 +39,8 @@ $visits_json = json_encode($visits);
         }
 
         .visit-card {
-            background: #f8f9fa;
-            border-left: 4px solid #1D4231;
+            background: var(--surface-alt, #f8f9fa);
+            border-left: 4px solid #1C4A64;
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 15px;
@@ -107,37 +79,9 @@ $visits_json = json_encode($visits);
             font-size: 1.5rem !important;
         }
     </style>
-</head>
-
-<body>
-
-    <!-- Navbar Start -->
-    <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0 px-lg-5">
-            <a href="../index.php" class="navbar-brand ml-lg-3">
-                <h1 class="m-0 text-uppercase" style="font-family: cairo;color: #1D4231">TrainLink</h1>
-            </a>
-            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
-                <div class="navbar-nav mx-auto py-0">
-                    <a href="profile.php" style="font-family: cairo" class="nav-item nav-link">Profile</a>
-                    <a href="opportunities.php" style="font-family: cairo" class="nav-item nav-link">Manage Opportunities</a>
-                    <a href="applications.php" style="font-family: cairo" class="nav-item nav-link">Student Requests</a>
-                    <a href="student_performance.php" style="font-family: cairo" class="nav-item nav-link">Student Performance</a>
-                    <a href="visits.php" style="font-family: cairo" class="nav-item nav-link active">Supervisor Visits</a>
-                </div>
-                <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
-                    <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: 'Cairo'; padding: 10px 24px;">Logout</button>
-                </form>
-            </div>
-        </nav>
-    </div>
-    <!-- Navbar End -->
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;" dir="ltr">
+    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
         <div class="container text-center py-5">
             <h1 class="text-white display-1">Supervisor Visits</h1>
             <div class="d-inline-flex text-white mb-5">
@@ -185,7 +129,7 @@ $visits_json = json_encode($visits);
                 <!-- Right Column - Info & Guidelines -->
                 <div class="col-lg-4">
                     <!-- Statistics Card -->
-                    <div class="calendar-container bg-primary text-white">
+                    <div class="stat-card mb-4">
                         <h4 class="text-white mb-3">Visit Stats</h4>
                         <div class="d-flex justify-content-between mb-2">
                             <span>Total Scheduled:</span>
@@ -219,36 +163,10 @@ $visits_json = json_encode($visits);
     </div>
     <!-- Schedule Content End -->
 
-    <!-- Footer Start -->
-    <div class="container-fluid text-white-50 border-top py-4" style="border-color: rgba(256, 256, 256, .1) !important;background-color: #1C4A64">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
-                    <p class="m-0">All rights reserved &copy; <a class="text-white" href="#">TrainLink</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <!-- Calendar JS (page-specific library, loaded before the shared footer scripts) -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/easing.min.js"></script>
-    <script src="../js/waypoints.min.js"></script>
-    <script src="../js/counterup.min.js"></script>
-    <script src="../js/owl.carousel.min.js"></script>
-    <script src="../js/main.js"></script>
 
     <script>
-        function confirmLogout() {
-            return confirm("Are you sure you want to logout?");
-        }
-
         const visits = <?php echo $visits_json; ?>;
 
         document.addEventListener('DOMContentLoaded', function () {
@@ -289,7 +207,7 @@ $visits_json = json_encode($visits);
                 case 'upcoming': return '#28a745';
                 case 'completed': return '#6c757d';
                 case 'cancelled': return '#dc3545';
-                default: return '#1D4231';
+                default: return '#1C4A64';
             }
         }
 
@@ -307,7 +225,7 @@ $visits_json = json_encode($visits);
             let html = '';
 
             if (visits.length === 0) {
-                container.innerHTML = '<p class="text-muted">No scheduled visits.</p>';
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa fa-calendar-alt"></i></div><h5>No scheduled visits</h5><p>Visits scheduled by your academic supervisor will appear here.</p></div>';
                 return;
             }
 
@@ -380,6 +298,5 @@ $visits_json = json_encode($visits);
             showVisitDetails({ id: id.toString() });
         }
     </script>
-</body>
 
-</html>
+<?php include 'includes/footer.php'; ?>

@@ -1,11 +1,6 @@
 <?php
-session_start();
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'academic_supervisor') {
-    header("Location: ../signin.php");
-    exit();
-}
-include '../database/db.php';
-$academic_supervisor_id = $_SESSION['user_id'];
+include 'includes/header.php';
+$academic_supervisor_id = $supervisor_id;
 
 // Auto-update past upcoming visits to completed
 $stmt = $pdo->prepare("UPDATE visits SET status = 'completed' WHERE status = 'upcoming' AND scheduled_date <= NOW()");
@@ -56,7 +51,7 @@ $training_supervisors = $stmt->fetchAll();
 
 // Fetch scheduled visits
 $stmt = $pdo->prepare("
-    SELECT v.id, v.scheduled_date, v.status, v.notes, v.training_supervisor_id, 
+    SELECT v.id, v.scheduled_date, v.status, v.notes, v.training_supervisor_id,
            ts.company_name, u.full_name as ts_name
     FROM visits v
     JOIN training_supervisors ts ON v.training_supervisor_id = ts.user_id
@@ -88,30 +83,13 @@ foreach ($visits as $v) {
 }
 $pending = $total - $completed;
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="utf-8">
-    <title>TrainLink - Schedule Visits</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    
-    <link href="../img/favicon.ico" rel="icon">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200&display=swap" rel="stylesheet">
+    <!-- Calendar CSS (page-specific library, not part of the shared theme) -->
     <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
-    <link href="../css/owl.carousel.min.css" rel="stylesheet">
-    <link href="../css/style.css" rel="stylesheet">
-    <style>
-        body, * {
-            direction: ltr !important;
-            text-align: left !important;
-        }
 
+    <style>
         .calendar-container {
-            background: white;
+            background: var(--surface, #fff);
             border-radius: 10px;
             padding: 20px;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
@@ -119,8 +97,8 @@ $pending = $total - $completed;
         }
 
         .visit-card {
-            background: #f8f9fa;
-            border-left: 4px solid #1D4231;
+            background: var(--surface-alt, #f8f9fa);
+            border-left: 4px solid #1C4A64;
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 15px;
@@ -134,7 +112,7 @@ $pending = $total - $completed;
         .visit-completed {
             border-left-color: #6c757d;
         }
-        
+
         .visit-cancelled {
             border-left-color: #dc3545;
         }
@@ -159,34 +137,9 @@ $pending = $total - $completed;
             padding-top: 10px;
         }
     </style>
-</head>
-
-<body>
-
-    <!-- Navbar Start -->
-    <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0 px-lg-5">
-            <a href="../index.php" class="navbar-brand ml-lg-3">
-                <h1 class="m-0 text-uppercase" style="font-family: cairo;color: #1D4231">TrainLink</h1>
-            </a>
-            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
-                <div class="navbar-nav mx-auto py-0">
-                    <a href="visits.php" style="font-family: cairo" class="nav-item nav-link active">Schedule Visits</a>
-                    <a href="students.php" style="font-family: cairo" class="nav-item nav-link">Monitor Students</a>
-                </div>
-                <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
-                    <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: cairo">Logout</button>
-                </form>
-            </div>
-        </nav>
-    </div>
-    <!-- Navbar End -->
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;" dir="ltr">
+    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
         <div class="container text-center py-5">
             <h1 class="text-white display-1">Schedule Visits</h1>
             <div class="d-inline-flex text-white mb-5">
@@ -232,7 +185,7 @@ $pending = $total - $completed;
 
                 <!-- Right Column - Stats & Guidance -->
                 <div class="col-lg-4">
-                    <div class="calendar-container bg-primary text-white">
+                    <div class="stat-card mb-4">
                         <h4 class="text-white mb-3">Visit Overview</h4>
                         <div class="d-flex justify-content-between mb-2">
                             <span>Total Scheduled:</span>
@@ -276,7 +229,7 @@ $pending = $total - $completed;
                     <form method="POST" action="visits.php" id="visitForm">
                         <input type="hidden" name="action" id="visitAction" value="add">
                         <input type="hidden" name="visit_id" id="visitIdInput" value="">
-                        
+
                         <div class="form-group">
                             <label>Training Supervisor & Company</label>
                             <select class="form-control" name="training_supervisor_id" id="tsSelect" required>
@@ -303,7 +256,7 @@ endforeach; ?>
                         </div>
                         <button type="submit" class="btn btn-primary" id="saveVisitBtn">Save Visit</button>
                     </form>
-                    
+
                     <!-- Separate Delete Form hidden. Useful to submit via JS -->
                     <form id="deleteForm" method="POST" action="visits.php" style="display:none;">
                         <input type="hidden" name="action" value="delete">
@@ -314,37 +267,11 @@ endforeach; ?>
         </div>
     </div>
 
-    <!-- Footer Start -->
-    <div class="container-fluid text-white-50 border-top py-4" style="border-color: rgba(256, 256, 256, .1) !important;background-color: #1C4A64">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
-                    <p class="m-0">All rights reserved &copy; <a class="text-white" href="#">TrainLink</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <!-- Calendar JS (page-specific library, loaded before the shared footer scripts) -->
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/easing.min.js"></script>
-    <script src="../js/waypoints.min.js"></script>
-    <script src="../js/counterup.min.js"></script>
-    <script src="../js/owl.carousel.min.js"></script>
-    <script src="../js/main.js"></script>
-    
+
     <script>
         const visits = <?php echo json_encode($visitsData); ?>;
-        
-        function confirmLogout() {
-            return confirm("Are you sure you want to logout?");
-        }
 
         let calendar;
 
@@ -372,7 +299,7 @@ endforeach; ?>
                 let color = '#28a745'; // upcoming
                 if(v.status === 'completed') color = '#6c757d';
                 else if(v.status === 'cancelled') color = '#dc3545';
-                
+
                 return {
                     id: v.id.toString(),
                     title: v.company,
@@ -386,9 +313,9 @@ endforeach; ?>
         function renderVisitsList() {
             const listContainer = document.getElementById('scheduledVisitsList');
             listContainer.innerHTML = '';
-            
+
             if(visits.length === 0){
-                listContainer.innerHTML = '<p class="text-center text-muted">No scheduled visits.</p>';
+                listContainer.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa fa-calendar-alt"></i></div><h5>No scheduled visits</h5><p>Visits you schedule with training companies will appear here.</p></div>';
                 return;
             }
 
@@ -396,7 +323,7 @@ endforeach; ?>
                 const visitDate = new Date(visit.date); // Need to parse properly due to local timezone
                 const dateParts = visit.date.split('-');
                 const properlyFormattedDate = new Date(dateParts[0], dateParts[1]-1, dateParts[2]);
-                
+
                 const formattedDate = properlyFormattedDate.toLocaleDateString('en-US', {
                     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                 });
@@ -419,7 +346,7 @@ endforeach; ?>
                         <p class="mb-1"><i class="fa fa-calendar-alt mr-2 text-primary"></i>${formattedDate}</p>
                         <p class="mb-1"><i class="fa fa-clock mr-2 text-primary"></i>${timeDisplay}</p>
                         ${visit.notes ? `<p class="mb-2 text-muted small"><i class="fa fa-sticky-note mr-2"></i>${visit.notes}</p>` : ''}
-                        
+
                         <div class="visit-actions">
                             <button class="btn btn-sm btn-outline-info mr-2" onclick="openEditModal(${visit.id})">
                                 <i class="fa fa-edit"></i> Edit
@@ -466,6 +393,5 @@ endforeach; ?>
             }
         }
     </script>
-</body>
 
-</html>
+<?php include 'includes/footer.php'; ?>

@@ -18,10 +18,6 @@
     <!-- JavaScript Libraries -->
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../lib/easing/easing.min.js"></script>
-    <script src="../lib/owlcarousel/owl.carousel.min.js"></script>
-    
-    <!-- Extra plugins from other pages -->
     <script src="../js/easing.min.js"></script>
     <script src="../js/waypoints.min.js"></script>
     <script src="../js/counterup.min.js"></script>
@@ -29,6 +25,9 @@
 
     <!-- Template Javascript -->
     <script src="../js/main.js"></script>
+
+    <!-- TrainLink Theme (dark mode toggle, scroll reveal) -->
+    <script src="../js/theme.js"></script>
 </body>
 
 </html>

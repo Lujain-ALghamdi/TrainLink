@@ -55,9 +55,8 @@ include 'includes/header.php';
     </style>
 
     <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
+    <div class="jumbotron jumbotron-fluid hero-bg position-relative overlay-bottom" style="margin-bottom: 90px;">
+        <div class="container text-center py-5" style="position: relative; z-index: 1;">
             <h6 class="text-white display-1">Training Opportunities</h6>
             <div class="d-inline-flex text-white mb-5">
                 <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
@@ -80,7 +79,7 @@ include 'includes/header.php';
     <!-- Header End -->
 
     <!-- Courses Start -->
-    <div class="container-fluid py-5" dir="rtl">
+    <div class="container-fluid py-5">
         <div class="container py-5">
             <div class="row mx-0 justify-content-center">
                 <div class="col-lg-8">
@@ -93,19 +92,21 @@ include 'includes/header.php';
                     </div>
                 </div>
             </div>
-            <div class="row">
 
-                <?php if (empty($opportunities)): ?>
-                    <div class="col-12 text-center">
-                        <?php if (isset($error)): ?>
-                            <div class="alert alert-danger"><?php echo $error; ?></div>
-                        <?php else: ?>
-                            <p>No training opportunities found matching your criteria.</p>
-                        <?php endif; ?>
-                    </div>
+            <?php if (empty($opportunities)): ?>
+                <?php if (isset($error)): ?>
+                    <div class="alert alert-danger"><?php echo $error; ?></div>
                 <?php else: ?>
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fa fa-search"></i></div>
+                        <h5>No opportunities found</h5>
+                        <p>No training opportunities match your criteria right now. Try a different search.</p>
+                    </div>
+                <?php endif; ?>
+            <?php else: ?>
+            <div class="row">
                     <?php foreach ($opportunities as $opportunity): ?>
-                        <div class="col-lg-4 col-md-6 pb-4">
+                        <div class="col-lg-4 col-md-6 pb-4 reveal">
                             <a class="courses-list-item position-relative d-block overflow-hidden mb-2"
                                 href="opportunity_detail.php?id=<?php echo $opportunity['id']; ?>">
                                 <div class="courses-text">
@@ -138,9 +139,9 @@ include 'includes/header.php';
                             </div>
                         </div>
                     <?php endforeach; ?>
-                <?php endif; ?>
-
             </div>
+            <?php endif; ?>
+
         </div>
     </div>
     <!-- Courses End -->

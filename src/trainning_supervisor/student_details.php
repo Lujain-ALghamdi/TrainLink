@@ -1,11 +1,5 @@
 <?php
-session_start();
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'training_supervisor') {
-    header("Location: ../signin.php");
-    exit();
-}
-include '../database/db.php';
-$supervisor_id = $_SESSION['user_id'];
+include 'includes/header.php';
 
 $student_id = $_GET['id'] ?? null;
 if (!$student_id) {
@@ -17,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['evaluate'])) {
     $report_id = $_POST['report_id'];
     $score = $_POST['score'];
     $feedback = $_POST['feedback'];
-    
+
     $stmt = $pdo->prepare("UPDATE reports SET status = 'evaluated', score = ?, feedback = ?, evaluated_by = ? WHERE id = ?");
     $stmt->execute([$score, $feedback, $supervisor_id, $report_id]);
     header("Location: student_details.php?id=$student_id&msg=evaluated");
@@ -27,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['evaluate'])) {
 // Fetch Student Profile and Training Info
 // Only students accepted in opportunities owned by this supervisor
 $stmt = $pdo->prepare("
-    SELECT u.full_name, u.email, s.academic_id, o.title as opportunity_title, 
+    SELECT u.full_name, u.email, s.academic_id, o.title as opportunity_title,
            o.start_date, o.end_date, app.status as app_status,
            ts_u.full_name as supervisor_name, t.company_name, o.id as opp_id
     FROM students s
@@ -60,55 +54,6 @@ foreach ($reports as $report) {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <title>TrainLink - Student Details</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="Free HTML Templates" name="keywords">
-    <meta content="Free HTML Templates" name="description">
-
-    <link href="../img/favicon.ico" rel="icon">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200&display=swap" rel="stylesheet">
-    <link href="../css/owl.carousel.min.css" rel="stylesheet">
-    <link href="../css/style.css" rel="stylesheet">
-    <style>
-        body, * {
-            direction: ltr !important;
-            text-align: left !important;
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0 px-lg-5">
-            <a href="../index.php" class="navbar-brand ml-lg-3">
-                <h1 class="m-0 text-uppercase" style="font-family: cairo;color: #1D4231">TrainLink</h1>
-            </a>
-            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
-                <div class="navbar-nav mx-auto py-0">
-                    <a href="profile.php" style="font-family: cairo" class="nav-item nav-link">Profile</a>
-                    <a href="opportunities.php" style="font-family: cairo" class="nav-item nav-link">Manage Opportunities</a>
-                    <a href="applications.php" style="font-family: cairo" class="nav-item nav-link">Student Requests</a>
-                    <a href="student_performance.php" style="font-family: cairo" class="nav-item nav-link active">Student Performance</a>
-                    <a href="visits.php" style="font-family: cairo" class="nav-item nav-link">Supervisor Visits</a>
-                </div>
-                <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
-                    <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: cairo">Logout</button>
-                </form>
-            </div>
-        </nav>
-    </div>
 
     <!-- Header Start -->
     <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
@@ -154,6 +99,13 @@ foreach ($reports as $report) {
                 <h4 class="mb-4">Weekly & Midterm Reports</h4>
                 <div class="card">
                     <div class="card-body">
+                        <?php if (count($weekly_reports) === 0): ?>
+                            <div class="empty-state">
+                                <div class="empty-icon"><i class="fa fa-file-alt"></i></div>
+                                <h5>No reports submitted yet</h5>
+                                <p>This student's weekly and midterm reports will appear here once uploaded.</p>
+                            </div>
+                        <?php else: ?>
                         <div class="table-responsive">
                             <table class="table table-bordered">
                                 <thead class="thead-light">
@@ -167,35 +119,32 @@ foreach ($reports as $report) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if (count($weekly_reports) > 0): ?>
-                                        <?php foreach ($weekly_reports as $wr): ?>
-                                        <tr>
-                                            <td><?php echo htmlspecialchars($wr['title']); ?></td>
-                                            <td><?php echo date('Y-m-d', strtotime($wr['submission_date'])); ?></td>
-                                            <td><a href="../<?php echo htmlspecialchars($wr['file_path']); ?>" target="_blank"><i class="fa fa-file-pdf"></i> View Report</a></td>
-                                            <td><?php echo $wr['score'] !== null ? htmlspecialchars($wr['score']) . '/100' : '-'; ?></td>
-                                            <td>
-                                                <?php if ($wr['status'] === 'evaluated'): ?>
-                                                    <span class="badge badge-success">Evaluated</span>
-                                                <?php else: ?>
-                                                    <span class="badge badge-warning">Pending</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td>
-                                                <?php if ($wr['status'] !== 'evaluated'): ?>
-                                                    <button class="btn btn-sm btn-primary" onclick="openEvaluationModal('<?php echo $wr['id']; ?>', '<?php echo addslashes($wr['title']); ?>', 100)">Evaluate</button>
-                                                <?php else: ?>
-                                                    <button class="btn btn-sm btn-secondary" disabled>Evaluated</button>
-                                                <?php endif; ?>
-                                            </td>
-                                        </tr>
-                                        <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <tr><td colspan="6" class="text-center">No reports submitted yet.</td></tr>
-                                    <?php endif; ?>
+                                    <?php foreach ($weekly_reports as $wr): ?>
+                                    <tr>
+                                        <td><?php echo htmlspecialchars($wr['title']); ?></td>
+                                        <td><?php echo date('Y-m-d', strtotime($wr['submission_date'])); ?></td>
+                                        <td><a href="../<?php echo htmlspecialchars($wr['file_path']); ?>" target="_blank"><i class="fa fa-file-pdf"></i> View Report</a></td>
+                                        <td><?php echo $wr['score'] !== null ? htmlspecialchars($wr['score']) . '/100' : '-'; ?></td>
+                                        <td>
+                                            <?php if ($wr['status'] === 'evaluated'): ?>
+                                                <span class="badge badge-success">Evaluated</span>
+                                            <?php else: ?>
+                                                <span class="badge badge-warning">Pending</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <?php if ($wr['status'] !== 'evaluated'): ?>
+                                                <button class="btn btn-sm btn-primary" onclick="openEvaluationModal('<?php echo $wr['id']; ?>', '<?php echo addslashes($wr['title']); ?>', 100)">Evaluate</button>
+                                            <?php else: ?>
+                                                <button class="btn btn-sm btn-secondary" disabled>Evaluated</button>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -272,41 +221,12 @@ foreach ($reports as $report) {
         </div>
     </div>
 
-    <!-- Footer Start -->
-    <div class="container-fluid text-white-50 border-top py-4" style="border-color: rgba(256, 256, 256, .1) !important;background-color: #1C4A64">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
-                    <p class="m-0">All rights reserved &copy; <a class="text-white" href="#">TrainLink</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/easing.min.js"></script>
-    <script src="../js/waypoints.min.js"></script>
-    <script src="../js/counterup.min.js"></script>
-    <script src="../js/owl.carousel.min.js"></script>
-    <script src="../js/main.js"></script>
-
     <script>
-        function confirmLogout() {
-            return confirm("Are you sure you want to logout?");
-        }
-
         function openEvaluationModal(reportId, reportTitle, maxScore) {
             $('#evalReportId').val(reportId);
             $('#evalReportTitle').text(reportTitle);
             $('#evaluationModal').modal('show');
         }
     </script>
-</body>
 
-</html>
+<?php include 'includes/footer.php'; ?>
