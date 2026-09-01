@@ -28,7 +28,7 @@ $opportunities = $stmt->fetchAll();
     .courses-list-item {
         height: auto !important;
         min-height: 250px;
-        background: #1C4A64 !important;
+        background: #2563EB !important;
         transition: all 0.3s ease;
         border-radius: 8px;
     }

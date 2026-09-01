@@ -118,7 +118,7 @@ $reports_json = json_encode($reports_data);
 /* From html css */
 ::placeholder { text-align: right; }
 .reports-container { background: white; border-radius: 10px; padding: 20px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); }
-.report-card { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #1C4A64; }
+.report-card { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #2563EB; }
 .report-status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
 .status-pending { background: #fff3cd; color: #856404; }
 .status-evaluated { background: #d4edda; color: #155724; }
@@ -126,7 +126,7 @@ $reports_json = json_encode($reports_data);
 .report-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e9ecef; }
 .upload-form-container { background: #f8f9fa; border-radius: 10px; padding: 25px; margin-bottom: 30px; }
 .stats-card { background: white; border-radius: 8px; padding: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); margin-bottom: 15px; }
-.stats-number { font-size: 2rem; font-weight: bold; color: #1C4A64; margin-bottom: 5px; }
+.stats-number { font-size: 2rem; font-weight: bold; color: #2563EB; margin-bottom: 5px; }
 .empty-state { text-align: center; padding: 40px 20px; color: #6c757d; }
 .empty-state-icon { font-size: 4rem; color: #dee2e6; margin-bottom: 20px; }
 .evaluation-card { background: #e8f5e8; border-radius: 8px; padding: 15px; margin-top: 10px; border-left: 4px solid #28a745; }

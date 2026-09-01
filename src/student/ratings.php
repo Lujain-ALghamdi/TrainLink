@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rate'])) {
 <style>
 /* CSS from HTML */
 body, * { direction: ltr !important; text-align: left !important; }
-.rating-card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); border-left: 4px solid #1C4A64; }
+.rating-card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); border-left: 4px solid #2563EB; }
 .rating-stars { font-size: 24px; color: #ffc107; margin-bottom: 10px; cursor: pointer; }
 .rating-stars .far { color: #ddd; }
 .rating-stars .fas { color: #ffc107; }
@@ -67,11 +67,11 @@ body, * { direction: ltr !important; text-align: left !important; }
 .criteria-item { margin-bottom: 15px; }
 .criteria-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
 .progress-bar-rating { height: 8px; border-radius: 4px; background: #e9ecef; overflow: hidden; }
-.progress-fill { height: 100%; background: #1C4A64; transition: width 0.3s ease; }
+.progress-fill { height: 100%; background: #2563EB; transition: width 0.3s ease; }
 .filter-buttons { margin-bottom: 20px; }
 .filter-btn { margin-right: 10px; margin-bottom: 10px; }
 .rating-summary { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; text-align: center; }
-.average-rating { font-size: 3rem; font-weight: bold; color: #1C4A64; margin-bottom: 10px; }
+.average-rating { font-size: 3rem; font-weight: bold; color: #2563EB; margin-bottom: 10px; }
 .review-count { color: #6c757d; margin-bottom: 20px; }
 .empty-state { text-align: center; padding: 40px 20px; color: #6c757d; }
 .empty-state-icon { font-size: 4rem; color: #dee2e6; margin-bottom: 20px; }

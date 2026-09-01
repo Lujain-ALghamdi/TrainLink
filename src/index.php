@@ -97,14 +97,14 @@ $students_count = $stmt->fetchColumn();
                     <svg viewBox="0 0 420 420" class="network-illustration" role="img" aria-label="Illustration of TrainLink connecting students, universities, training companies and academic supervisors">
                         <defs>
                             <linearGradient id="netBg" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0%" stop-color="#1C4A64"/>
-                                <stop offset="100%" stop-color="#60A7D3"/>
+                                <stop offset="0%" stop-color="#2563EB"/>
+                                <stop offset="100%" stop-color="#F59E0B"/>
                             </linearGradient>
                         </defs>
                         <rect x="0" y="0" width="420" height="420" rx="24" fill="url(#netBg)" opacity="0.06"/>
 
                         <!-- connecting lines -->
-                        <g fill="none" stroke="#1C4A64" stroke-width="2" opacity="0.35">
+                        <g fill="none" stroke="#2563EB" stroke-width="2" opacity="0.35">
                             <line class="link-line" x1="210" y1="210" x2="210" y2="70"/>
                             <line class="link-line" x1="210" y1="210" x2="350" y2="150"/>
                             <line class="link-line" x1="210" y1="210" x2="350" y2="290"/>
@@ -113,28 +113,28 @@ $students_count = $stmt->fetchColumn();
                         </g>
 
                         <!-- outer nodes -->
-                        <g font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#1C4A64">
-                            <circle class="node-dot" cx="210" cy="70" r="7" fill="#1C4A64"/>
+                        <g font-family="Jost, sans-serif" font-size="13" font-weight="600" fill="#2563EB">
+                            <circle class="node-dot" cx="210" cy="70" r="7" fill="#2563EB"/>
                             <text x="210" y="48" text-anchor="middle">University</text>
 
-                            <circle class="node-dot" cx="350" cy="150" r="7" fill="#60A7D3"/>
+                            <circle class="node-dot" cx="350" cy="150" r="7" fill="#F59E0B"/>
                             <text x="350" y="128" text-anchor="middle">Supervisor</text>
 
-                            <circle class="node-dot" cx="350" cy="290" r="7" fill="#60A7D3"/>
+                            <circle class="node-dot" cx="350" cy="290" r="7" fill="#F59E0B"/>
                             <text x="350" y="318" text-anchor="middle">Company</text>
 
-                            <circle class="node-dot" cx="70" cy="290" r="7" fill="#1C4A64"/>
+                            <circle class="node-dot" cx="70" cy="290" r="7" fill="#2563EB"/>
                             <text x="70" y="318" text-anchor="middle">Student</text>
 
-                            <circle class="node-dot" cx="70" cy="150" r="7" fill="#60A7D3"/>
+                            <circle class="node-dot" cx="70" cy="150" r="7" fill="#F59E0B"/>
                             <text x="70" y="128" text-anchor="middle">Reports</text>
                         </g>
 
                         <!-- center node: TrainLink -->
-                        <circle cx="210" cy="210" r="46" fill="#1C4A64"/>
-                        <circle cx="210" cy="210" r="46" fill="none" stroke="#60A7D3" stroke-width="3" opacity="0.6"/>
+                        <circle cx="210" cy="210" r="46" fill="#2563EB"/>
+                        <circle cx="210" cy="210" r="46" fill="none" stroke="#F59E0B" stroke-width="3" opacity="0.6"/>
                         <text x="210" y="206" text-anchor="middle" fill="#fff" font-family="Jost, sans-serif" font-size="15" font-weight="700">TrainLink</text>
-                        <text x="210" y="224" text-anchor="middle" fill="#ECF4FF" font-family="Open Sans, sans-serif" font-size="10">Connecting everyone</text>
+                        <text x="210" y="224" text-anchor="middle" fill="#EFF6FF" font-family="Open Sans, sans-serif" font-size="10">Connecting everyone</text>
                     </svg>
                 </div>
             </div>

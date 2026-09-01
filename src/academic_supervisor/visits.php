@@ -98,7 +98,7 @@ $pending = $total - $completed;
 
         .visit-card {
             background: var(--surface-alt, #f8f9fa);
-            border-left: 4px solid #1C4A64;
+            border-left: 4px solid #2563EB;
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 15px;

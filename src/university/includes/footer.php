@@ -1,5 +1,5 @@
     <!-- Footer Start -->
-    <div class="container-fluid text-white-50 border-top py-4 mt-5" style="border-color: rgba(256, 256, 256, .1) !important; background-color: #1C4A64">
+    <div class="container-fluid text-white-50 border-top py-4 mt-5" style="border-color: rgba(256, 256, 256, .1) !important; background-color: #2563EB">
         <div class="container">
             <div class="row">
                 <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">

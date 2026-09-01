@@ -40,7 +40,7 @@ $visits_json = json_encode($visits);
 
         .visit-card {
             background: var(--surface-alt, #f8f9fa);
-            border-left: 4px solid #1C4A64;
+            border-left: 4px solid #2563EB;
             border-radius: 8px;
             padding: 15px;
             margin-bottom: 15px;
@@ -207,7 +207,7 @@ $visits_json = json_encode($visits);
                 case 'upcoming': return '#28a745';
                 case 'completed': return '#6c757d';
                 case 'cancelled': return '#dc3545';
-                default: return '#1C4A64';
+                default: return '#2563EB';
             }
         }
 

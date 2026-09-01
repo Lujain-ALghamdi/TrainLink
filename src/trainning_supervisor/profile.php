@@ -68,7 +68,7 @@ if (!$profile) {
         .profile-label {
             font-family: 'Cairo', sans-serif;
             font-weight: 600;
-            color: #1C4A64;
+            color: #2563EB;
             font-size: 16px;
             margin-bottom: 5px;
         }
@@ -83,7 +83,7 @@ if (!$profile) {
         }
 
         .edit-btn {
-            background-color: #1C4A64;
+            background-color: #2563EB;
             color: white;
             border: none;
             padding: 10px 25px;
@@ -140,7 +140,7 @@ if (!$profile) {
                 </div>
                 <div class="col-lg-8">
                     <div class="profile-card">
-                        <h4 class="mb-4" style="font-family: 'Cairo'; color: #1C4A64;">Company Details</h4>
+                        <h4 class="mb-4" style="font-family: 'Cairo'; color: #2563EB;">Company Details</h4>
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="profile-label">Company Name</div>
@@ -209,7 +209,7 @@ if (!$profile) {
                         <div class="text-right">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                             <button type="submit" class="btn btn-primary"
-                                style="background-color: #1C4A64; border: none;">Save Changes</button>
+                                style="background-color: #2563EB; border: none;">Save Changes</button>
                         </div>
                     </form>
                 </div>

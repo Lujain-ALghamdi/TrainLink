@@ -108,12 +108,12 @@ foreach ($all_applications as $app) {
 
     <style>
         .nav-tabs .nav-link {
-            color: #1C4A64;
+            color: #2563EB;
             font-family: 'Cairo', sans-serif;
             font-weight: 600;
         }
         .nav-tabs .nav-link.active {
-            color: var(--accent, #60A7D3);
+            color: var(--accent, #F59E0B);
             border-color: #dee2e6 #dee2e6 #fff;
         }
     </style>

@@ -81,7 +81,7 @@ $has_applied = $opp['has_applied'] > 0;
     font-weight: bold;
     margin-top: 25px;
     margin-bottom: 20px;
-    color: #1C4A64;
+    color: #2563EB;
 }
 .main-content ul,
 .main-content ol {

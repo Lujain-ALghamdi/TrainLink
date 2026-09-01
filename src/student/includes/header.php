@@ -88,7 +88,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         .rating:not(:hover) label input:checked~.icon,
         .rating:hover label:hover input~.icon {
-            color: #1C4A64;
+            color: #2563EB;
         }
 
         .rating label input:focus:not(:checked)~.icon:last-child {
