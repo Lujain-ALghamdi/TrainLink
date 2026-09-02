@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Orbit Systems Group">
+  <defs>
+    <linearGradient id="os" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22597a"/><stop offset="1" stop-color="#1C4A64"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#os)"/>
+  <ellipse cx="60" cy="60" rx="34" ry="15" fill="none" stroke="#60A7D3" stroke-width="5" transform="rotate(-28 60 60)"/>
+  <circle cx="60" cy="60" r="13" fill="#ffffff"/>
+  <circle cx="90" cy="42" r="5" fill="#9fd0e8"/>
+</svg>

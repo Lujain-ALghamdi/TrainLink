@@ -1,12 +1,16 @@
--- TrainLink database schema and demo seed data
--- NOTE: all seed data below is synthetic/fictitious, generated for
--- demonstration purposes only. It does not represent real people,
--- companies, or institutions. Password hashes are placeholders and are
--- NOT valid credentials for any account.
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1
+-- Generation Time: Mar 17, 2026 at 05:58 PM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.0.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
+
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -29,6 +33,10 @@ CREATE TABLE `academic_supervisors` (
   `office_location` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `academic_supervisors`
+--
+
 INSERT INTO `academic_supervisors` (`user_id`, `department`, `office_location`) VALUES
 (19, 'Information Technology', 'Building A, Room 101');
 
@@ -46,6 +54,10 @@ CREATE TABLE `applications` (
   `applied_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `notes` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `applications`
+--
 
 INSERT INTO `applications` (`id`, `student_id`, `opportunity_id`, `status`, `applied_at`, `notes`) VALUES
 (1, 4, 1, 'accepted', '2026-03-05 22:56:12', NULL),
@@ -69,6 +81,10 @@ CREATE TABLE `attendance` (
   `status` enum('present','absent','late','excused') NOT NULL,
   `notes` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `attendance`
+--
 
 INSERT INTO `attendance` (`id`, `student_id`, `date`, `status`, `notes`) VALUES
 (1, 4, '2026-03-05', 'present', NULL),
@@ -122,6 +138,10 @@ CREATE TABLE `notifications` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `notifications`
+--
+
 INSERT INTO `notifications` (`id`, `user_id`, `title`, `message`, `link`, `is_read`, `created_at`) VALUES
 (1, 4, 'System Notice', 'Database populated.', NULL, 0, '2026-03-05 22:56:12'),
 (2, 5, 'System Notice', 'Database populated.', NULL, 0, '2026-03-05 22:56:12'),
@@ -150,10 +170,14 @@ CREATE TABLE `opportunities` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `opportunities`
+--
+
 INSERT INTO `opportunities` (`id`, `training_supervisor_id`, `title`, `description`, `requirements`, `goals`, `learning_outcomes`, `start_date`, `end_date`, `deadline`, `status`, `created_at`) VALUES
-(1, 9, 'Web Development Intern', 'Backend focused PHP project.', 'PHP/SQL', 'Build API', 'PHP Proficient', '2026-06-01', '2026-08-31', '2026-05-15', 'closed', '2026-03-05 22:56:12'),
-(2, 10, 'Cyber Security Trainee', 'Monitor and audit systems.', 'Basic Security', 'Audit knowledge', 'Audit skills', '2026-07-01', '2026-09-30', '2026-06-01', 'open', '2026-03-05 22:56:12'),
-(3, 11, 'Flutter Developer Intern', 'UI/UX with Flutter.', 'Dart/Flutter', 'Build App', 'Mobile dev', '2026-06-15', '2026-08-15', '2026-05-30', 'open', '2026-03-05 22:56:12');
+(1, 9, 'Backend Web Development Intern', 'Join the Vertex Digital platform team to build and maintain PHP/MySQL services powering internal products. You will work alongside senior engineers on real features, from database design to REST endpoints.', 'Completed coursework in web development; working knowledge of PHP and SQL; familiarity with Git.', 'Ship production-ready API endpoints; understand a real deployment workflow; write maintainable, reviewed code.', 'Confident building CRUD APIs in PHP; able to model relational data; comfortable with code review and version control.', '2026-06-01', '2026-08-31', '2026-05-15', 'closed', '2026-03-05 22:56:12'),
+(2, 10, 'Cybersecurity Operations Trainee', 'Support the CoreLink security operations team with monitoring, log review and basic incident triage under supervision. A structured introduction to defensive security in an enterprise environment.', 'Networking fundamentals; interest in security; basic Linux command line.', 'Understand SOC workflows; assist with routine audits; document findings clearly.', 'Able to read and interpret security logs; familiar with common alert types; understands incident escalation.', '2026-07-01', '2026-09-30', '2026-06-01', 'open', '2026-03-05 22:56:12'),
+(3, 11, 'Flutter Mobile Developer Intern', 'Work with the Orbit Systems mobile team to build cross-platform features in Flutter for public-sector service apps, focusing on clean UI implementation and accessibility.', 'Dart basics; one completed mobile or UI project; understanding of REST APIs.', 'Deliver polished, tested UI components; integrate with backend services; follow the team design system.', 'Comfortable building responsive Flutter screens; able to consume APIs; understands mobile release basics.', '2026-06-15', '2026-08-15', '2026-05-30', 'open', '2026-03-05 22:56:12');
 
 -- --------------------------------------------------------
 
@@ -175,12 +199,17 @@ CREATE TABLE `reports` (
   `evaluated_by` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `reports`
+--
+
 INSERT INTO `reports` (`id`, `student_id`, `opportunity_id`, `type`, `title`, `file_path`, `submission_date`, `status`, `score`, `feedback`, `evaluated_by`) VALUES
 (1, 4, 1, 'weekly', 'Week 1 Progress', 'reports/w1.pdf', '2026-03-06 00:56:12', 'evaluated', 95, NULL, NULL),
 (2, 4, 1, 'final', 'Final Training Report', 'reports/final.pdf', '2026-03-06 00:56:12', 'evaluated', 92, NULL, NULL),
 (3, 6, 2, 'weekly', 'Week 1 Progress', 'reports/w1.pdf', '2026-03-06 00:56:12', 'evaluated', 95, NULL, NULL),
 (4, 6, 2, 'final', 'Final Training Report', 'reports/final.pdf', '2026-03-06 00:56:12', 'evaluated', 92, NULL, NULL),
-(5, 7, 3, 'weekly', 'Week 1 Progress', 'reports/w1.pdf', '2026-03-06 00:56:12', 'evaluated', 95, NULL, NULL);
+(5, 7, 3, 'weekly', 'Week 1 Progress', 'reports/w1.pdf', '2026-03-06 00:56:12', 'evaluated', 95, NULL, NULL),
+(6, 4, 1, 'weekly', 'test week', 'reports/1773712525_final.pdf', '2026-03-17 03:55:25', 'evaluated', 50, 'dfgdfgfdgf', 9);
 
 -- --------------------------------------------------------
 
@@ -200,12 +229,16 @@ CREATE TABLE `students` (
   `is_synced` tinyint(4) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `students`
+--
+
 INSERT INTO `students` (`user_id`, `academic_id`, `university_id`, `academic_supervisor_id`, `specialization`, `gpa`, `address`, `cv_file_path`, `is_synced`) VALUES
-(4, '1000001', 1, 19, 'Information Technology', 4.00, NULL, NULL, 1),
-(5, '1000002', 1, NULL, 'Information Technology', 4.50, NULL, NULL, 0),
-(6, '1000003', 1, 19, 'Information Technology', 4.50, NULL, NULL, 1),
-(7, '1000004', 1, NULL, 'Information Technology', 4.50, NULL, NULL, 0),
-(8, '1000005', 1, NULL, 'Information Technology', 4.50, NULL, NULL, 0);
+(4, '2210647', 1, 19, 'Information Technology', 4.00, '52,jhbjn', NULL, 1),
+(5, '2211664', 1, NULL, 'Information Technology', 4.50, NULL, NULL, 0),
+(6, '2116339', 1, 19, 'Information Technology', 4.50, NULL, NULL, 1),
+(7, '2217067', 1, NULL, 'Information Technology', 4.50, NULL, NULL, 0),
+(8, '2111633', 1, NULL, 'Information Technology', 4.50, NULL, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -225,11 +258,14 @@ CREATE TABLE `training_supervisors` (
   `department` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Demo companies are fictitious; any resemblance to real organizations is coincidental.
+--
+-- Dumping data for table `training_supervisors`
+--
+
 INSERT INTO `training_supervisors` (`user_id`, `company_name`, `location`, `website`, `logo_path`, `profile_image`, `company_status`, `position`, `department`) VALUES
-(9, 'NovaTech Industries', 'Dhahran', NULL, NULL, NULL, 'approved', 'Manager', 'IT'),
-(10, 'Horizon Telecom', 'Riyadh', NULL, NULL, NULL, 'approved', 'Dev Lead', 'Software'),
-(11, 'Bright Digital Solutions', 'Riyadh', NULL, NULL, NULL, 'approved', 'HR', 'Digital');
+(9, 'Vertex Digital', 'Riyadh', 'https://www.vertexdigital.example', 'vertex-digital.svg', 'profile_9_1773447429.png', 'approved', 'Training Manager', 'Software Engineering'),
+(10, 'CoreLink Technologies', 'Jeddah', 'https://www.corelinktech.example', 'corelink-technologies.svg', NULL, 'approved', 'Programs Lead', 'Enterprise Systems'),
+(11, 'Orbit Systems Group', 'Dammam', 'https://www.orbitsystems.example', 'orbit-systems.svg', NULL, 'approved', 'HR Business Partner', 'Digital Government Solutions');
 
 -- --------------------------------------------------------
 
@@ -245,9 +281,12 @@ CREATE TABLE `universities` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Demo university is fictitious.
+--
+-- Dumping data for table `universities`
+--
+
 INSERT INTO `universities` (`id`, `user_id`, `name`, `location`, `created_at`) VALUES
-(1, 15, 'Al-Noor University', 'Jeddah', '2026-03-05 22:56:12');
+(1, 15, 'University of Jeddah', 'Jeddah', '2026-03-05 22:56:12');
 
 -- --------------------------------------------------------
 
@@ -266,20 +305,21 @@ CREATE TABLE `users` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- All names, emails, and phone numbers below are synthetic demo data.
--- `password_hash` values are placeholders only (NOT valid bcrypt hashes /
--- NOT usable credentials) -- create real accounts via the sign-up flow.
+--
+-- Dumping data for table `users`
+--
+
 INSERT INTO `users` (`id`, `email`, `password_hash`, `full_name`, `phone`, `role`, `status`, `created_at`) VALUES
-(4, 'student1@student.trainlink.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo Student One', NULL, 'student', 1, '2026-03-05 22:56:12'),
-(5, 'student2@student.trainlink.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo Student Two', '0500000101', 'student', 1, '2026-03-05 22:56:12'),
-(6, 'student3@student.trainlink.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo Student Three', NULL, 'student', 1, '2026-03-05 22:56:12'),
-(7, 'student4@student.trainlink.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo Student Four', NULL, 'student', 1, '2026-03-05 22:56:12'),
-(8, 'student5@student.trainlink.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo Student Five', NULL, 'student', 1, '2026-03-05 22:56:12'),
-(9, 'hr@novatech.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'NovaTech Admin', NULL, 'training_supervisor', 1, '2026-03-05 22:56:12'),
-(10, 'hr@horizontelecom.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Horizon Telecom Admin', NULL, 'training_supervisor', 1, '2026-03-05 22:56:12'),
-(11, 'talent@brightdigital.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Bright Digital Admin', NULL, 'training_supervisor', 1, '2026-03-05 22:56:12'),
-(15, 'admin@alnoor.edu.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo University Admin', '0500000102', 'university_admin', 1, '2026-03-06 11:45:03'),
-(19, 'academic@alnoor.edu.example', 'PLACEHOLDER_HASH_NOT_A_REAL_CREDENTIAL', 'Demo Academic Supervisor', '0500000103', 'academic_supervisor', 1, '2026-03-13 02:12:37');
+(4, '2210647@student.trainlink.com', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Renad Alrowili', '', 'student', 1, '2026-03-05 22:56:12'),
+(5, '2211664@student.trainlink.com', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Raghad Abdulrahman', '05552257177', 'student', 1, '2026-03-05 22:56:12'),
+(6, '2116339@student.trainlink.com', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Munira Abdulsalam', NULL, 'student', 1, '2026-03-05 22:56:12'),
+(7, '2217067@student.trainlink.com', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Shatha Alsulami', NULL, 'student', 1, '2026-03-05 22:56:12'),
+(8, '2111633@student.trainlink.com', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Lujain Alghamdi', '', 'student', 1, '2026-03-05 22:56:12'),
+(9, 'careers@vertexdigital.example', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Vertex Digital', NULL, 'training_supervisor', 1, '2026-03-05 22:56:12'),
+(10, 'talent@corelinktech.example', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'CoreLink Technologies', NULL, 'training_supervisor', 1, '2026-03-05 22:56:12'),
+(11, 'internships@orbitsystems.example', '$2y$10$lp5UJZnZg84gj6N4KJ/RDeNKlMqPw8nUHBTFci/4OfWiZO9JNrcCm', 'Orbit Systems Group', NULL, 'training_supervisor', 1, '2026-03-05 22:56:12'),
+(15, 'uni_admin@uj.edu.sa', '$2y$10$WOx0.ZUoraJPMG3iC2YMJ.rU4gJKnAmXssVicN2QkyP6RPF5fHP.i', 'Jeddah_Admin', '0500000000', 'university_admin', 1, '2026-03-06 11:45:03'),
+(19, 'academic@uj.edu.sa', '$2y$10$aU3EmRQxJ2BgLyhsF6tgh.lj6Vyr/k/ljRb1IfTrANUXwiET1sqfy', 'Dr. Nada Al-Salmi', '0551234567', 'academic_supervisor', 1, '2026-03-13 02:12:37');
 
 -- --------------------------------------------------------
 
@@ -301,55 +341,91 @@ CREATE TABLE `visits` (
 -- Indexes for dumped tables
 --
 
+--
+-- Indexes for table `academic_supervisors`
+--
 ALTER TABLE `academic_supervisors`
   ADD PRIMARY KEY (`user_id`);
 
+--
+-- Indexes for table `applications`
+--
 ALTER TABLE `applications`
   ADD PRIMARY KEY (`id`),
   ADD KEY `student_id` (`student_id`),
   ADD KEY `opportunity_id` (`opportunity_id`);
 
+--
+-- Indexes for table `attendance`
+--
 ALTER TABLE `attendance`
   ADD PRIMARY KEY (`id`),
   ADD KEY `student_id` (`student_id`);
 
+--
+-- Indexes for table `company_ratings`
+--
 ALTER TABLE `company_ratings`
   ADD PRIMARY KEY (`id`),
   ADD KEY `student_id` (`student_id`),
   ADD KEY `training_supervisor_id` (`training_supervisor_id`),
   ADD KEY `opportunity_id` (`opportunity_id`);
 
+--
+-- Indexes for table `notifications`
+--
 ALTER TABLE `notifications`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
 
+--
+-- Indexes for table `opportunities`
+--
 ALTER TABLE `opportunities`
   ADD PRIMARY KEY (`id`),
   ADD KEY `training_supervisor_id` (`training_supervisor_id`);
 
+--
+-- Indexes for table `reports`
+--
 ALTER TABLE `reports`
   ADD PRIMARY KEY (`id`),
   ADD KEY `student_id` (`student_id`),
   ADD KEY `opportunity_id` (`opportunity_id`),
   ADD KEY `evaluated_by` (`evaluated_by`);
 
+--
+-- Indexes for table `students`
+--
 ALTER TABLE `students`
   ADD PRIMARY KEY (`user_id`),
   ADD UNIQUE KEY `academic_id` (`academic_id`),
   ADD KEY `university_id` (`university_id`),
   ADD KEY `academic_supervisor_id` (`academic_supervisor_id`);
 
+--
+-- Indexes for table `training_supervisors`
+--
 ALTER TABLE `training_supervisors`
   ADD PRIMARY KEY (`user_id`);
 
+--
+-- Indexes for table `universities`
+--
 ALTER TABLE `universities`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_university_user` (`user_id`);
 
+--
+-- Indexes for table `users`
+--
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
 
+--
+-- Indexes for table `visits`
+--
 ALTER TABLE `visits`
   ADD PRIMARY KEY (`id`),
   ADD KEY `academic_supervisor_id` (`academic_supervisor_id`),
@@ -359,74 +435,134 @@ ALTER TABLE `visits`
 -- AUTO_INCREMENT for dumped tables
 --
 
+--
+-- AUTO_INCREMENT for table `applications`
+--
 ALTER TABLE `applications`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
+--
+-- AUTO_INCREMENT for table `attendance`
+--
 ALTER TABLE `attendance`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
+--
+-- AUTO_INCREMENT for table `company_ratings`
+--
 ALTER TABLE `company_ratings`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
+--
+-- AUTO_INCREMENT for table `notifications`
+--
 ALTER TABLE `notifications`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
+--
+-- AUTO_INCREMENT for table `opportunities`
+--
 ALTER TABLE `opportunities`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `reports`
+--
+ALTER TABLE `reports`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `universities`
+--
+ALTER TABLE `universities`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
-ALTER TABLE `reports`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
-ALTER TABLE `universities`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
+--
+-- AUTO_INCREMENT for table `users`
+--
 ALTER TABLE `users`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
+--
+-- AUTO_INCREMENT for table `visits`
+--
 ALTER TABLE `visits`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Constraints for dumped tables
 --
 
+--
+-- Constraints for table `academic_supervisors`
+--
 ALTER TABLE `academic_supervisors`
   ADD CONSTRAINT `academic_supervisors_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
+--
+-- Constraints for table `applications`
+--
 ALTER TABLE `applications`
   ADD CONSTRAINT `applications_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`opportunity_id`) REFERENCES `opportunities` (`id`) ON DELETE CASCADE;
 
+--
+-- Constraints for table `attendance`
+--
 ALTER TABLE `attendance`
   ADD CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`user_id`) ON DELETE CASCADE;
 
+--
+-- Constraints for table `company_ratings`
+--
 ALTER TABLE `company_ratings`
   ADD CONSTRAINT `company_ratings_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `company_ratings_ibfk_2` FOREIGN KEY (`training_supervisor_id`) REFERENCES `training_supervisors` (`user_id`),
   ADD CONSTRAINT `company_ratings_ibfk_3` FOREIGN KEY (`opportunity_id`) REFERENCES `opportunities` (`id`);
 
+--
+-- Constraints for table `notifications`
+--
 ALTER TABLE `notifications`
   ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
+--
+-- Constraints for table `opportunities`
+--
 ALTER TABLE `opportunities`
   ADD CONSTRAINT `opportunities_ibfk_1` FOREIGN KEY (`training_supervisor_id`) REFERENCES `training_supervisors` (`user_id`) ON DELETE CASCADE;
 
+--
+-- Constraints for table `reports`
+--
 ALTER TABLE `reports`
   ADD CONSTRAINT `reports_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `reports_ibfk_2` FOREIGN KEY (`opportunity_id`) REFERENCES `opportunities` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `reports_ibfk_3` FOREIGN KEY (`evaluated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
+--
+-- Constraints for table `students`
+--
 ALTER TABLE `students`
   ADD CONSTRAINT `students_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `students_ibfk_2` FOREIGN KEY (`university_id`) REFERENCES `universities` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `students_ibfk_3` FOREIGN KEY (`academic_supervisor_id`) REFERENCES `academic_supervisors` (`user_id`) ON DELETE SET NULL;
 
+--
+-- Constraints for table `training_supervisors`
+--
 ALTER TABLE `training_supervisors`
   ADD CONSTRAINT `training_supervisors_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
+--
+-- Constraints for table `universities`
+--
 ALTER TABLE `universities`
   ADD CONSTRAINT `fk_university_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
+--
+-- Constraints for table `visits`
+--
 ALTER TABLE `visits`
   ADD CONSTRAINT `visits_ibfk_1` FOREIGN KEY (`academic_supervisor_id`) REFERENCES `academic_supervisors` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `visits_ibfk_2` FOREIGN KEY (`training_supervisor_id`) REFERENCES `training_supervisors` (`user_id`) ON DELETE CASCADE;

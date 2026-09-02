@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Vertex Digital">
+  <defs>
+    <linearGradient id="vd" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22597a"/><stop offset="1" stop-color="#1C4A64"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#vd)"/>
+  <path d="M32 34h16l12 34 12-34h16L66 92h-12z" fill="#ffffff"/>
+  <circle cx="60" cy="30" r="6" fill="#60A7D3"/>
+</svg>

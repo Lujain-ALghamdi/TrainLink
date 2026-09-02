@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="CoreLink Technologies">
+  <rect width="120" height="120" rx="26" fill="#eef4f8"/>
+  <g fill="none" stroke="#1C4A64" stroke-width="9" stroke-linecap="round">
+    <path d="M46 74a20 20 0 1 1 0-28"/>
+    <path d="M74 46a20 20 0 1 1 0 28"/>
+  </g>
+  <circle cx="60" cy="60" r="7" fill="#60A7D3"/>
+</svg>
