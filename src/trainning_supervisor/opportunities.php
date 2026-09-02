@@ -16,205 +16,91 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['close_opportunity_id'
     exit();
 }
 
-// Fetch opportunities
-$stmt = $pdo->prepare("SELECT * FROM opportunities WHERE training_supervisor_id = ? ORDER BY created_at DESC");
+// Fetch opportunities + applicant counts
+$stmt = $pdo->prepare("
+    SELECT o.*,
+           (SELECT COUNT(*) FROM applications a WHERE a.opportunity_id = o.id) AS applicants,
+           (SELECT COUNT(*) FROM applications a WHERE a.opportunity_id = o.id AND a.status = 'accepted') AS accepted
+    FROM opportunities o
+    WHERE o.training_supervisor_id = ?
+    ORDER BY o.created_at DESC");
 $stmt->execute([$supervisor_id]);
 $opportunities = $stmt->fetchAll();
+
+$open = 0; $closed = 0; $totalApplicants = 0;
+foreach ($opportunities as $o) {
+    if ($o['status'] === 'open') $open++; else $closed++;
+    $totalApplicants += (int) $o['applicants'];
+}
+
+$tl_title  = 'Opportunities';
+$tl_active = 'opportunities';
+$tl_actions = '<a href="add_opportunity.php" class="tl-btn tl-btn--primary tl-btn--sm"><i class="fa fa-plus" aria-hidden="true"></i> New opportunity</a>';
+include 'includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="utf-8">
-    <title>TrainLink</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="Free HTML Templates" name="keywords">
-    <meta content="Free HTML Templates" name="description">
-
-    <!-- Favicon -->
-    <link href="img/favicon.ico" rel="icon">
-
-    <!-- Google Web Fonts -->
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap"
-        rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200&display=swap" rel="stylesheet">
-
-    <!-- Libraries Stylesheet -->
-    <link href="../css/owl.carousel.min.css" rel="stylesheet">
-
-    <!-- Customized Bootstrap Stylesheet -->
-    <link href="../css/style.css" rel="stylesheet">
-    <style>
-        body,
-        * {
-            direction: ltr !important;
-            text-align: left !important;
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- Navbar Start -->
-    <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0 px-lg-5">
-            <a href="../index.php" class="navbar-brand ml-lg-3">
-                <h1 class="m-0 text-uppercase" style="font-family: cairo;color: #1D4231">
-                    TrainLink
-                </h1>
-            </a>
-            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
-                <div class="navbar-nav mx-auto py-0">
-                    <a href="profile.php" style="font-family: cairo" class="nav-item nav-link">Profile</a>
-                    <a href="opportunities.php" style="font-family: cairo" class="nav-item nav-link active">Manage
-                        Opportunities</a>
-                    <a href="applications.php" style="font-family: cairo" class="nav-item nav-link">Student
-                        Requests</a>
-                    <a href="student_performance.php" style="font-family: cairo" class="nav-item nav-link">Student
-                        Performance</a>
-                    <a href="visits.php" style="font-family: cairo" class="nav-item nav-link">Supervisor Visits</a>
-                </div>
-
-                <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
-                    <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block"
-                        style="font-family: cairo">Logout</button>
-                </form>
-                <script>
-                    function confirmLogout() {
-                        return confirm("Are you sure you want to logout?");
-                    }
-                </script>
-            </div>
-        </nav>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Training Entity</div>
+        <h1>Opportunities</h1>
+        <p>Training placements your organisation has published.</p>
     </div>
-    <!--Navbar End -->
+    <div class="tl-dash-head__actions"><?php echo $tl_actions; ?></div>
+</div>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Manage Opportunities</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="../index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Manage Opportunities</p>
+<?php if (isset($_GET['closed'])): ?>
+    <div class="alert alert-success" role="alert" data-tl-toast data-type="success">Opportunity closed.</div>
+<?php elseif (isset($_GET['added'])): ?>
+    <div class="alert alert-success" role="alert" data-tl-toast data-type="success">Opportunity published.</div>
+<?php endif; ?>
+
+<div class="tl-metric-row">
+    <div class="tl-metric" data-tl-reveal><div class="tl-metric__value"><?php echo count($opportunities); ?></div><div class="tl-metric__label">Total opportunities</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="1"><div class="tl-metric__value"><?php echo $open; ?></div><div class="tl-metric__label">Open</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="2"><div class="tl-metric__value"><?php echo $closed; ?></div><div class="tl-metric__label">Closed</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="3"><div class="tl-metric__value"><?php echo $totalApplicants; ?></div><div class="tl-metric__label">Applications received</div></div>
+</div>
+
+<div class="tl-panel" data-tl-reveal>
+    <div class="tl-panel__head"><h2>All opportunities</h2></div>
+    <div class="tl-panel__body tl-panel__body--flush">
+        <?php if ($opportunities): ?>
+            <div class="tl-table-wrap" style="border:0;box-shadow:none;">
+                <table class="tl-table tl-table--cards">
+                    <thead><tr><th>Title</th><th>Specialization</th><th>Dates</th><th>Applicants</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        <?php foreach ($opportunities as $opp): ?>
+                        <tr>
+                            <td data-label="Title"><strong><?php echo tl_esc($opp['title']); ?></strong></td>
+                            <td data-label="Specialization"><?php echo tl_esc($opp['description']); ?></td>
+                            <td data-label="Dates"><?php echo tl_date($opp['start_date']); ?> &ndash; <?php echo tl_date($opp['end_date']); ?></td>
+                            <td data-label="Applicants"><?php echo (int) $opp['applicants']; ?> <span class="tl-text-muted">(<?php echo (int) $opp['accepted']; ?> accepted)</span></td>
+                            <td data-label="Status"><?php echo tl_badge($opp['status']); ?></td>
+                            <td data-label="">
+                                <div class="tl-table__actions">
+                                    <a href="applications.php" class="tl-btn tl-btn--outline tl-btn--sm">Applicants</a>
+                                    <?php if ($opp['status'] !== 'closed'): ?>
+                                        <form method="POST" data-tl-confirm="Close this opportunity? Students will no longer be able to apply.">
+                                            <input type="hidden" name="close_opportunity_id" value="<?php echo (int) $opp['id']; ?>">
+                                            <button type="submit" class="tl-btn tl-btn--danger tl-btn--sm"><i class="fa fa-lock" aria-hidden="true"></i> Close</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
-        </div>
+        <?php else: ?>
+            <div class="tl-empty" style="border:0;">
+                <svg class="tl-empty__art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="34" width="68" height="60" rx="6"/><path d="M46 34v-8h28v8M40 58h40M40 74h24"/></svg>
+                <h3>No opportunities yet</h3>
+                <p>Publish your first training opportunity so students can discover and apply to it.</p>
+                <a href="add_opportunity.php" class="tl-btn tl-btn--primary">Create an opportunity</a>
+            </div>
+        <?php endif; ?>
     </div>
-    <!-- Header End -->
+</div>
 
-
-    <!-- Category Start -->
-    <div class="container-fluid py-5" dir="rtl">
-        <div class="container pt-5 pb-3">
-            <div class="row">
-                <div class="col-lg-3">
-                    <div class="text-center mb-5">
-                        <h5 class="text-primary text-uppercase mb-3" style="letter-spacing: 5px;">Manage Opportunities
-                        </h5>
-                    </div>
-                </div>
-                <div class="col-lg-7">
-                    <?php if (isset($_GET['closed'])): ?>
-                        <div class="alert alert-success mt-2" dir="ltr">Opportunity closed successfully.</div>
-                    <?php endif; ?>
-                    <?php if (isset($_GET['added'])): ?>
-                        <div class="alert alert-success mt-2" dir="ltr">Opportunity added successfully.</div>
-                    <?php endif; ?>
-                </div>
-                <div class="col-lg-2">
-                    <a style="background-color: #53B687; border: 1px solid #53B687; color: #FFF; padding: 10px 20px; font-family: 'Cairo';"
-                        class="btn btn-primary" href="add_opportunity.php"><i class="fa fa-plus"></i> Add New
-                        Opportunity</a>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table user-table no-wrap" dir="ltr">
-                            <thead>
-                                <tr>
-                                    <th class="border-top-0">#</th>
-                                    <th class="border-top-0">Title</th>
-                                    <th class="border-top-0">Specialization</th>
-                                    <th class="border-top-0">Training Goal</th>
-                                    <th class="border-top-0">Learning Outcomes</th>
-                                    <th class="border-top-0">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (count($opportunities) > 0): ?>
-                                    <?php $i = 1; foreach ($opportunities as $opp): ?>
-                                    <tr id="oppo-<?php echo $opp['id']; ?>">
-                                        <td><?php echo $i++; ?></td>
-                                        <td><?php echo htmlspecialchars($opp['title']); ?></td>
-                                        <td><?php echo htmlspecialchars($opp['description']); ?></td>
-                                        <td><?php echo nl2br(htmlspecialchars($opp['goals'])); ?></td>
-                                        <td>
-                                            <?php echo nl2br(htmlspecialchars($opp['learning_outcomes'])); ?>
-                                        </td>
-                                        <td>
-                                            <?php if ($opp['status'] !== 'closed'): ?>
-                                            <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to close this training opportunity?');">
-                                                <input type="hidden" name="close_opportunity_id" value="<?php echo $opp['id']; ?>">
-                                                <button type="submit"
-                                                    style="background-color: red; border: 1px solid red; color: #FFF; padding: 10px 20px; font-family: 'Cairo';"
-                                                    class="btn btn-danger"><i class="fa fa-trash"></i> Close</button>
-                                            </form>
-                                            <?php else: ?>
-                                                <span class="badge badge-secondary" style="padding:10px;">Closed</span>
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="6" class="text-center">No opportunities found.</td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Category End -->
-
-    <div class="container-fluid text-white-50 border-top py-4"
-        style="border-color: rgba(256, 256, 256, .1) !important;background-color: #1C4A64" dir="rtl">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
-                    <p class="m-0" dir="ltr">All rights reserved &copy; <a class="text-white" href="#">TrainLink</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i
-            class="fa fa-angle-double-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/easing.min.js"></script>
-    <script src="../js/waypoints.min.js"></script>
-    <script src="../js/counterup.min.js"></script>
-    <script src="../js/owl.carousel.min.js"></script>
-
-    <!-- Template Javascript -->
-    <script src="../js/main.js"></script>
-</body>
-
-</html>
+<?php include 'includes/footer.php'; ?>
