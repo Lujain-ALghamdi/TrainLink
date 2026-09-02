@@ -1,13 +1,15 @@
 <?php
 $page_title = "Students - University Admin";
+$tl_active  = 'students';
 include 'includes/header.php';
 
 // Fetch students with their university and user details
 try {
     $university_id = $_SESSION['university_id'];
-    $stmt = $pdo->prepare("SELECT s.*, u.full_name, u.email, uni.name as university_name 
-                            FROM students s 
-                            JOIN users u ON s.user_id = u.id 
+    $stmt = $pdo->prepare("SELECT s.*, u.full_name, u.email, uni.name as university_name,
+                                  (SELECT COUNT(*) FROM applications a WHERE a.student_id = s.user_id AND a.status = 'accepted') AS in_training
+                            FROM students s
+                            JOIN users u ON s.user_id = u.id
                             LEFT JOIN universities uni ON s.university_id = uni.id
                             WHERE s.university_id = ?
                             ORDER BY u.full_name ASC");
@@ -15,108 +17,107 @@ try {
     $students = $stmt->fetchAll();
 } catch (Exception $e) {
     $students = [];
-    $error = "Error fetching students: " . $e->getMessage();
+    $error = "The student list could not be loaded. Please try again shortly.";
+}
+
+$inTraining = 0; $synced = 0;
+foreach ($students as $s) {
+    if ($s['in_training'] > 0) $inTraining++;
+    if (!empty($s['is_synced'])) $synced++;
 }
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Students</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" >Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Students</p>
-            </div>
-        </div>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">University Training Unit</div>
+        <h1>Students</h1>
+        <p>Every student enrolled with your university on the platform.</p>
     </div>
-    <!-- Header End -->
+    <div class="tl-dash-head__actions">
+        <a href="add_student.php" class="tl-btn tl-btn--primary tl-btn--sm"><i class="fa fa-plus" aria-hidden="true"></i> Add student</a>
+    </div>
+</div>
 
-    <!-- Category Start -->
-    <div class="container-fluid py-5">
-        <div class="container pt-5 pb-3">
-            <div class="row">
-                <div class="col-lg-3">
-                    <div class="text-center mb-5">
-                        <h5 class="text-primary text-uppercase mb-3" style="letter-spacing: 5px;">Students</h5>
-                    </div>
-                </div>
-                <div class="col-lg-7">
-                    <?php if (isset($error)): ?>
-                        <div class="alert alert-danger"><?php echo $error; ?></div>
-                    <?php endif; ?>
-                </div>
-                <div class="col-lg-2">
-                    <a style="background-color: #53B687;border: 1px solid #53B687;color: #FFF" class="btn btn-primary"
-                        href="add_student.php"><i class="fa fa-plus"></i> Add Student</a>
-                </div>
-            </div>
-            <div class="">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table user-table no-wrap">
-                                <thead>
-                                    <tr>
-                                        <th class="border-top-0">#</th>
-                                        <th class="border-top-0">Name</th>
-                                        <th class="border-top-0">Academic Number</th>
-                                        <th class="border-top-0">Email</th>
-                                        <th class="border-top-0">University</th>
-                                        <th class="border-top-0">Specialization</th>
-                                        <th class="border-top-0">GPA</th>
-                                        <th class="border-top-0">CV</th>
-                                        <th class="border-top-0">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (empty($students)): ?>
-                                        <tr>
-                                            <td colspan="8" class="text-center">No students found.</td>
-                                        </tr>
-                                    <?php else: ?>
-                                        <?php foreach ($students as $index => $stu): ?>
-                                            <tr>
-                                                <td><?php echo $index + 1; ?></td>
-                                                <td><?php echo htmlspecialchars($stu['full_name']); ?></td>
-                                                <td><?php echo htmlspecialchars($stu['academic_id']); ?></td>
-                                                <td><?php echo htmlspecialchars($stu['email']); ?></td>
-                                                <td><?php echo htmlspecialchars($stu['university_name'] ?: 'N/A'); ?></td>
-                                                <td><?php echo htmlspecialchars($stu['specialization']); ?></td>
-                                                <td><?php echo htmlspecialchars($stu['gpa']); ?> GPA</td>
-                                                <td>
-                                                    <?php if ($stu['cv_file_path']): ?>
-                                                        <a href="../uploads/cv/<?php echo htmlspecialchars($stu['cv_file_path']); ?>" target="_blank">
-                                                            <i class="fa fa-download"></i> View
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="text-muted">No CV</span>
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td>
-                                                    <a href="edit_student.php?id=<?php echo $stu['user_id']; ?>" class="btn btn-sm btn-outline-primary mr-2" style="width: 80px;">
-                                                        <i class="fa fa-edit"></i> Edit
-                                                    </a>
-                                                    <a href="delete_student.php?id=<?php echo $stu['user_id']; ?>" 
-                                                       class="btn btn-sm btn-outline-danger" style="width: 80px;"
-                                                       onclick="return confirm('Are you sure you want to delete this student? This action cannot be undone and will fail if the student has active training records.')">
-                                                        <i class="fa fa-trash"></i> Delete
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-<?php if (isset($_GET['msg'])): ?>
-    <script>alert("<?php echo htmlspecialchars($_GET['msg']); ?>");</script>
+<?php if (!empty($_GET['msg'])): ?>
+    <div class="alert alert-info" role="alert" data-tl-toast data-type="info"><?php echo htmlspecialchars($_GET['msg']); ?></div>
 <?php endif; ?>
-                                    <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Category End -->
+<?php if (!empty($error)): ?>
+    <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($error); ?></div>
+<?php endif; ?>
 
-<?php include 'includes/footer.php'; ?>
+<div class="tl-metric-row">
+    <div class="tl-metric" data-tl-reveal><div class="tl-metric__value"><?php echo count($students); ?></div><div class="tl-metric__label">Enrolled students</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="1"><div class="tl-metric__value"><?php echo $inTraining; ?></div><div class="tl-metric__label">In active training</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="2"><div class="tl-metric__value"><?php echo $synced; ?></div><div class="tl-metric__label">Synced to SIS</div></div>
+</div>
+
+<div class="tl-panel" data-tl-reveal>
+    <div class="tl-panel__head">
+        <h2>Student directory</h2>
+        <input type="text" id="tlStudentFilter" class="tl-input" placeholder="Filter by name, ID or email…" style="max-width:280px;padding:.55rem .8rem;">
+    </div>
+    <div class="tl-panel__body tl-panel__body--flush">
+        <?php if ($students): ?>
+            <div class="tl-table-wrap" style="border:0;box-shadow:none;">
+                <table class="tl-table tl-table--cards" id="tlStudentTable">
+                    <thead><tr><th>Name</th><th>Academic ID</th><th>Email</th><th>Specialization</th><th>GPA</th><th>Training</th><th>CV</th><th></th></tr></thead>
+                    <tbody>
+                        <?php foreach ($students as $stu): ?>
+                            <tr>
+                                <td data-label="Name"><strong><?php echo tl_esc($stu['full_name']); ?></strong></td>
+                                <td data-label="Academic ID"><?php echo tl_esc($stu['academic_id']); ?></td>
+                                <td data-label="Email"><?php echo tl_esc($stu['email']); ?></td>
+                                <td data-label="Specialization"><?php echo tl_esc($stu['specialization'] ?: '—'); ?></td>
+                                <td data-label="GPA"><?php echo tl_esc($stu['gpa'] ?: '—'); ?></td>
+                                <td data-label="Training"><?php echo $stu['in_training'] > 0 ? tl_badge('active', 'In training') : tl_badge('pending', 'Not started'); ?></td>
+                                <td data-label="CV">
+                                    <?php if ($stu['cv_file_path']): ?>
+                                        <a class="tl-link" href="../uploads/cv/<?php echo tl_esc($stu['cv_file_path']); ?>" target="_blank"><i class="fa fa-file-pdf" aria-hidden="true"></i> View</a>
+                                    <?php else: ?><span class="tl-text-muted">—</span><?php endif; ?>
+                                </td>
+                                <td data-label="">
+                                    <div class="tl-table__actions">
+                                        <a href="edit_student.php?id=<?php echo (int) $stu['user_id']; ?>" class="tl-btn tl-btn--outline tl-btn--sm"><i class="fa fa-pen" aria-hidden="true"></i></a>
+                                        <a href="delete_student.php?id=<?php echo (int) $stu['user_id']; ?>" class="tl-btn tl-btn--danger tl-btn--sm"
+                                           data-tl-href-confirm="Delete this student? This cannot be undone and will fail if the student has active training records."><i class="fa fa-trash" aria-hidden="true"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <div class="tl-empty" style="border:0;">
+                <svg class="tl-empty__art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="44" r="18"/><path d="M28 96c4-18 18-28 32-28s28 10 32 28"/></svg>
+                <h3>No students enrolled yet</h3>
+                <p>Add students to start placing them into cooperative training.</p>
+                <a href="add_student.php" class="tl-btn tl-btn--primary">Add your first student</a>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
+<?php
+$tl_foot_extra = <<<'HTML'
+<script>
+(function () {
+    var f = document.getElementById('tlStudentFilter');
+    var t = document.getElementById('tlStudentTable');
+    if (f && t) {
+        f.addEventListener('input', function () {
+            var q = this.value.toLowerCase();
+            t.querySelectorAll('tbody tr').forEach(function (row) {
+                row.style.display = row.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none';
+            });
+        });
+    }
+    document.querySelectorAll('[data-tl-href-confirm]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            if (!window.confirm(a.getAttribute('data-tl-href-confirm'))) e.preventDefault();
+        });
+    });
+})();
+</script>
+HTML;
+include 'includes/footer.php';

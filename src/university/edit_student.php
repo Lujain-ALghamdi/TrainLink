@@ -1,33 +1,32 @@
 <?php
 $page_title = "Edit Student - University Admin";
+$tl_active  = 'students';
 include 'includes/header.php';
 
 $message = '';
 $messageType = '';
 
-if (!isset($_GET['id'])) {
-    header("Location: students.php");
-    exit();
+$student_user_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$student = null;
+
+if ($student_user_id) {
+    try {
+        $university_id = $_SESSION['university_id'];
+        $stmt = $pdo->prepare("SELECT u.full_name, u.email, u.phone, s.*
+                                FROM users u
+                                JOIN students s ON u.id = s.user_id
+                                WHERE u.id = ? AND s.university_id = ?");
+        $stmt->execute([$student_user_id, $university_id]);
+        $student = $stmt->fetch() ?: null;
+    } catch (Exception $e) {
+        $student = null;
+    }
 }
 
-$student_user_id = $_GET['id'];
-
-// Fetch current data
-try {
-    $university_id = $_SESSION['university_id'];
-    $stmt = $pdo->prepare("SELECT u.full_name, u.email, u.phone, s.* 
-                            FROM users u 
-                            JOIN students s ON u.id = s.user_id 
-                            WHERE u.id = ? AND s.university_id = ?");
-    $stmt->execute([$student_user_id, $university_id]);
-    $student = $stmt->fetch();
-    
-    if (!$student) {
-        header("Location: students.php?msg=" . urlencode("Student not found or access denied."));
-        exit();
-    }
-} catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+if (!$student) {
+    echo '<div class="tl-empty" data-tl-reveal><h3>Student not found</h3><p>This student isn’t enrolled at your university, or the link is invalid.</p><a href="students.php" class="tl-btn tl-btn--primary">Back to students</a></div>';
+    include 'includes/footer.php';
+    exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update'])) {
@@ -104,31 +103,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update'])) {
 }
 ?>
 
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Edit Student</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="students.php">Students</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Edit</p>
-            </div>
+    <div class="tl-dash-head" data-tl-reveal>
+        <div>
+            <div class="tl-dash-head__crumb"><a href="students.php" style="color:inherit;">Students</a> / Edit</div>
+            <h1>Edit student</h1>
+            <p><?php echo htmlspecialchars($student['full_name']); ?></p>
         </div>
+        <div class="tl-dash-head__actions"><a href="students.php" class="tl-btn tl-btn--ghost tl-btn--sm"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back</a></div>
     </div>
 
-    <div class="container-fluid px-0 py-5">
-        <div class="row justify-content-center bg-image mx-0 mb-5">
-            <div class="col-lg-6 py-5">
-                <div class="bg-white p-5 my-5">
-                    <h1 class="text-center mb-4">Edit Student Details</h1>
-                    
-                    <?php if ($message): ?>
-                        <div class="alert alert-<?php echo $messageType; ?> alert-dismissible fade show">
-                            <?php echo $message; ?>
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                        </div>
-                    <?php endif; ?>
+    <div class="tl-panel" data-tl-reveal style="max-width:720px;">
+        <div class="tl-panel__body">
+            <?php if ($message): ?>
+                <div class="alert alert-<?php echo htmlspecialchars($messageType); ?>" role="alert"
+                     data-tl-toast data-type="<?php echo htmlspecialchars($messageType); ?>"><?php echo htmlspecialchars($message); ?></div>
+            <?php endif; ?>
 
-                    <form method="post" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data">
                         <div class="form-row">
                             <div class="col-sm-12">
                                 <div class="form-group">
@@ -197,8 +188,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update'])) {
                             </div>
                         </div>
                     </form>
-                </div>
-            </div>
         </div>
     </div>
 

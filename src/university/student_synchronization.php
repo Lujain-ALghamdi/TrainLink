@@ -1,5 +1,6 @@
 <?php
 $page_title = "Student Synchronization - University Admin";
+$tl_active  = 'student_synchronization';
 include 'includes/header.php';
 
 $message = '';
@@ -54,27 +55,16 @@ try {
 }
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Synchronization</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Synchronization</p>
-            </div>
+    <div class="tl-dash-head" data-tl-reveal>
+        <div>
+            <div class="tl-dash-head__crumb">University Training Unit</div>
+            <h1>Graduate Synchronization</h1>
+            <p>Push completed training results to the university student information system.</p>
         </div>
     </div>
-    <!-- Header End -->
 
-    <!-- Content Start -->
-    <div class="container-fluid py-5">
-        <div class="container pt-5 pb-3">
-            <div class="text-center mb-5">
-                <h5 class="text-primary text-uppercase mb-3" style="letter-spacing: 5px;">SIS Integration</h5>
-                <h1>Graduate Synchronization</h1>
-            </div>
-
+    <div class="container-fluid px-0">
+        <div class="container-fluid px-0">
             <?php if ($message): ?>
                 <div class="alert alert-<?php echo $messageType; ?> alert-dismissible fade show">
                     <?php echo $message; ?>

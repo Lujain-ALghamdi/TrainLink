@@ -1,5 +1,6 @@
 <?php
-$page_title = "Statistics & Reports - University Admin";
+$page_title = "Reports & Analytics - University Admin";
+$tl_active  = 'statistics_reports';
 include 'includes/header.php';
 
 try {
@@ -64,33 +65,45 @@ try {
     $most_requested = $stmt->fetchAll();
 
 } catch (Exception $e) {
-    $error = "Error fetching statistics: " . $e->getMessage();
+    $error = "Some analytics could not be loaded right now.";
 }
+$top_companies    = $top_companies    ?? [];
+$bottom_companies = $bottom_companies ?? [];
+$most_requested   = $most_requested   ?? [];
+$pct_excellent = $pct_excellent ?? 0;
+$pct_good      = $pct_good      ?? 0;
+$pct_avg       = $pct_avg       ?? 0;
+$pct_below     = $pct_below     ?? 0;
+
+// Headline figures for this university (real data)
+try {
+    $uid = $_SESSION['university_id'];
+    $sc_total = $pdo->prepare("SELECT COUNT(*) FROM students WHERE university_id = ?"); $sc_total->execute([$uid]); $sc_total = (int) $sc_total->fetchColumn();
+    $sc_active = $pdo->prepare("SELECT COUNT(DISTINCT a.student_id) FROM applications a JOIN students s ON a.student_id = s.user_id WHERE s.university_id = ? AND a.status = 'accepted'"); $sc_active->execute([$uid]); $sc_active = (int) $sc_active->fetchColumn();
+    $sc_final = $pdo->prepare("SELECT COUNT(*) FROM reports r JOIN students s ON r.student_id = s.user_id WHERE s.university_id = ? AND r.type = 'final' AND r.status = 'evaluated'"); $sc_final->execute([$uid]); $sc_final = (int) $sc_final->fetchColumn();
+    $sc_reports = $pdo->prepare("SELECT COUNT(*) FROM reports r JOIN students s ON r.student_id = s.user_id WHERE s.university_id = ?"); $sc_reports->execute([$uid]); $sc_reports = (int) $sc_reports->fetchColumn();
+} catch (Exception $e) { $sc_total = $sc_active = $sc_final = $sc_reports = 0; }
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Statistics & Reports</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" >Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Statistics</p>
-            </div>
+    <div class="tl-dash-head" data-tl-reveal>
+        <div>
+            <div class="tl-dash-head__crumb">University Training Unit</div>
+            <h1>Reports &amp; Analytics</h1>
+            <p>Outcomes and entity performance across your cooperative-training programme.</p>
         </div>
     </div>
-    <!-- Header End -->
 
-    <!-- Content Start -->
-    <div class="container-fluid py-5">
-        <div class="container pt-5 pb-3">
-            <div class="text-center mb-5">
-                <h5 class="text-primary text-uppercase mb-3" style="letter-spacing: 5px;">Dashboard</h5>
-                <h1>University Insights</h1>
-            </div>
+    <div class="tl-metric-row">
+        <div class="tl-metric" data-tl-reveal><div class="tl-metric__value"><?php echo $sc_total; ?></div><div class="tl-metric__label">Enrolled students</div></div>
+        <div class="tl-metric" data-tl-reveal data-tl-delay="1"><div class="tl-metric__value"><?php echo $sc_active; ?></div><div class="tl-metric__label">In active training</div></div>
+        <div class="tl-metric" data-tl-reveal data-tl-delay="2"><div class="tl-metric__value"><?php echo $sc_final; ?></div><div class="tl-metric__label">Completed &amp; evaluated</div></div>
+        <div class="tl-metric" data-tl-reveal data-tl-delay="3"><div class="tl-metric__value"><?php echo $sc_reports; ?></div><div class="tl-metric__label">Reports on file</div></div>
+    </div>
 
+    <div class="container-fluid px-0">
+        <div class="container-fluid px-0">
             <?php if (isset($error)): ?>
-                <div class="alert alert-danger"><?php echo $error; ?></div>
+                <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
             <?php endif; ?>
 
             <!-- Company Evaluation Section -->
