@@ -1,4 +1,6 @@
 <?php
+$tl_title  = 'My Profile';
+$tl_active = 'profile';
 include 'includes/header.php';
 
 $msg = '';
@@ -8,12 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $new_name = trim($_POST['full_name']);
     $new_phone = trim($_POST['phone']);
     $new_address = trim($_POST['address']);
-    
+
     $new_email = trim($_POST['email']);
     $new_academic_id = trim($_POST['academic_id']);
     $new_gpa = trim($_POST['gpa']);
     $new_specialization = trim($_POST['specialization']);
-    
+
     // Handle CV upload
     $cv_path = $student['cv_file_path'] ?? null;
     if (isset($_FILES['cv']) && $_FILES['cv']['error'] === UPLOAD_ERR_OK) {
@@ -65,161 +67,120 @@ $gpa = htmlspecialchars($student['gpa'] ?? '');
 $specialization = htmlspecialchars($student['specialization'] ?? '');
 $address = htmlspecialchars($student['address'] ?? '');
 $cv_file_path = $student['cv_file_path'] ? '../uploads/' . htmlspecialchars($student['cv_file_path']) : '#';
+
+// Profile completeness (real fields only)
+$fields = [$full_name, $email, $phone, $academic_id, $gpa, $specialization, $address, $student['cv_file_path'] ?? ''];
+$filled = count(array_filter($fields, fn($v) => trim((string) $v) !== ''));
+$completeness = round($filled / count($fields) * 100);
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Profile</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Profile</p>
-            </div>
-
-        </div>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Student</div>
+        <h1>My Profile</h1>
+        <p>Keep your academic and contact details current — training entities see this when reviewing applications.</p>
     </div>
-    <!-- Header End -->
-    <!-- Detail Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
-            <?php if($msg): ?>
-                <div class="alert alert-<?php echo $msg_type; ?> alert-dismissible fade show" role="alert">
-                    <?php echo $msg; ?>
-                    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                </div>
-            <?php endif; ?>
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="mb-5">
-                        <div class="section-title position-relative mb-5 d-flex justify-content-between align-items-center">
-                            <h1 style="font-family: cairo;color: #1C4A64 !important;"
-                                class="position-relative text-secondary text-uppercase pb-2 m-0">Profile Information</h1>
-                            <button id="editBtn" class="btn btn-primary px-4 rounded-pill">Edit Profile</button>
-                        </div>
+    <div class="tl-dash-head__actions">
+        <button id="editBtn" class="tl-btn tl-btn--primary tl-btn--sm"><i class="fa fa-pen" aria-hidden="true"></i> Edit profile</button>
+    </div>
+</div>
 
-                        <!-- View Mode -->
-                        <div id="viewMode" class="row">
-                            <div class="col-lg-12">
-                                <div class="mb-5 py-3" style="background-color: #F6F7F9 !important;padding: 10px; border-radius: 8px;">
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Name:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $full_name; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Email:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $email; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Phone:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $phone ?: 'Not provided'; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Academic Number:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $academic_id; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">GPA:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $gpa; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Specialization:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $specialization; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">Address:</h4>
-                                        <h6 class="m-0" style="font-family: cairo"><?php echo $address ?: 'Not provided'; ?></h6>
-                                    </div>
-                                    <div class="d-flex justify-content-between border-bottom px-4 align-items-center"
-                                        style="background-color: #FFF;margin-bottom: 10px;height: 60px; border-radius: 5px;">
-                                        <h4 class="m-0" style="font-family: cairo;font-size: 18px;color: #1D4231;">CV:</h4>
-                                        <h6 class="m-0" style="font-family: cairo">
-                                            <?php if ($student['cv_file_path']): ?>
-                                                <a href="<?php echo $cv_file_path; ?>" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa fa-download"></i> Download</a>
-                                            <?php else: ?>
-                                                <span class="text-muted">No CV uploaded</span>
-                                            <?php endif; ?>
-                                        </h6>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<?php if ($msg): ?>
+    <div class="alert alert-<?php echo htmlspecialchars($msg_type); ?>" role="alert"
+         data-tl-toast data-type="<?php echo htmlspecialchars($msg_type); ?>"><?php echo htmlspecialchars($msg); ?></div>
+<?php endif; ?>
 
-                        <!-- Edit Mode -->
-                        <div id="editMode" class="row d-none">
-                            <div class="col-lg-12">
-                                <form method="post" enctype="multipart/form-data" class="mb-5 py-4 px-4" style="background-color: #F6F7F9 !important; border-radius: 8px;">
-                                    <div class="row">
-                                        <div class="col-md-6 form-group">
-                                            <label class="font-weight-bold text-dark">Full Name</label>
-                                            <input type="text" name="full_name" class="form-control" value="<?php echo $full_name; ?>" required>
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label class="font-weight-bold text-dark">Phone Number</label>
-                                            <input type="text" name="phone" class="form-control" value="<?php echo $phone; ?>">
-                                        </div>
-                                        <div class="col-md-12 form-group">
-                                            <label class="font-weight-bold text-dark">Email</label>
-                                            <input type="email" name="email" class="form-control" value="<?php echo $email; ?>" required>
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label class="font-weight-bold text-dark">Academic Number</label>
-                                            <input type="text" name="academic_id" class="form-control" value="<?php echo $academic_id; ?>">
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label class="font-weight-bold text-dark">GPA</label>
-                                            <input type="number" step="0.01" min="0" max="5" name="gpa" class="form-control" value="<?php echo $gpa; ?>">
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label class="font-weight-bold text-dark">Specialization</label>
-                                            <input type="text" name="specialization" class="form-control" value="<?php echo $specialization; ?>">
-                                        </div>
-                                        <div class="col-md-6 form-group">
-                                            <label class="font-weight-bold text-dark">Address</label>
-                                            <input type="text" name="address" class="form-control" value="<?php echo $address; ?>">
-                                        </div>
-                                        <div class="col-md-12 form-group">
-                                            <label class="font-weight-bold text-dark">Upload New CV (PDF/Word)</label>
-                                            <input type="file" name="cv" class="form-control-file">
-                                            <?php if ($student['cv_file_path']): ?>
-                                                <small class="text-muted mt-2 d-block">Current: <a href="<?php echo $cv_file_path; ?>" target="_blank">View</a></small>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
-                                    <div class="mt-4 pt-3 border-top text-right">
-                                        <button type="button" id="cancelBtn" class="btn btn-secondary mr-2">Cancel</button>
-                                        <button type="submit" name="update_profile" class="btn btn-primary px-4">Save Changes</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
+<div class="tl-panel" data-tl-reveal>
+    <div class="tl-profile-head">
+        <span class="tl-profile-head__avatar"><?php echo tl_esc(tl_initials($student['full_name'] ?? 'S')); ?></span>
+        <div>
+            <h1><?php echo $full_name ?: 'Student'; ?></h1>
+            <div class="tl-profile-head__meta">
+                <span><i class="fa fa-envelope" aria-hidden="true"></i><?php echo $email ?: '—'; ?></span>
+                <span><i class="fa fa-id-card" aria-hidden="true"></i><?php echo $academic_id ?: 'No academic ID'; ?></span>
+                <span><i class="fa fa-graduation-cap" aria-hidden="true"></i><?php echo $specialization ?: 'Specialization not set'; ?></span>
             </div>
         </div>
+        <div style="margin-left:auto;text-align:right;min-width:160px;">
+            <div style="font-size:.8rem;color:var(--tl-muted);margin-bottom:.3rem;">Profile <?php echo $completeness; ?>% complete</div>
+            <div class="progress"><div class="progress-bar" style="width:<?php echo $completeness; ?>%"></div></div>
+        </div>
     </div>
-    <!-- Detail End -->
+</div>
 
-<?php include 'includes/footer.php'; ?>
+<!-- View mode -->
+<div id="viewMode" class="tl-panel" data-tl-reveal>
+    <div class="tl-panel__head"><h2>Profile information</h2></div>
+    <div class="tl-panel__body">
+        <dl class="tl-dl">
+            <div><dt>Full name</dt><dd><?php echo $full_name ?: '—'; ?></dd></div>
+            <div><dt>Email</dt><dd><?php echo $email ?: '—'; ?></dd></div>
+            <div><dt>Phone</dt><dd><?php echo $phone ?: 'Not provided'; ?></dd></div>
+            <div><dt>Academic number</dt><dd><?php echo $academic_id ?: '—'; ?></dd></div>
+            <div><dt>GPA</dt><dd><?php echo $gpa ?: '—'; ?></dd></div>
+            <div><dt>Specialization</dt><dd><?php echo $specialization ?: '—'; ?></dd></div>
+            <div><dt>Address</dt><dd><?php echo $address ?: 'Not provided'; ?></dd></div>
+            <div><dt>CV</dt><dd>
+                <?php if ($student['cv_file_path']): ?>
+                    <a class="tl-link" href="<?php echo $cv_file_path; ?>" target="_blank"><i class="fa fa-download" aria-hidden="true"></i> Download CV</a>
+                <?php else: ?>
+                    <span class="tl-text-muted">No CV uploaded</span>
+                <?php endif; ?>
+            </dd></div>
+        </dl>
+    </div>
+</div>
 
+<!-- Edit mode -->
+<div id="editMode" class="tl-panel" style="display:none;" data-tl-reveal>
+    <div class="tl-panel__head"><h2>Edit profile</h2></div>
+    <div class="tl-panel__body">
+        <form method="post" enctype="multipart/form-data">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div class="tl-field"><label class="tl-label" for="pf-name">Full name <span class="tl-req">*</span></label>
+                    <input class="tl-input" id="pf-name" type="text" name="full_name" value="<?php echo $full_name; ?>" required></div>
+                <div class="tl-field"><label class="tl-label" for="pf-phone">Phone</label>
+                    <input class="tl-input" id="pf-phone" type="text" name="phone" value="<?php echo $phone; ?>"></div>
+                <div class="tl-field" style="grid-column:1/-1;"><label class="tl-label" for="pf-email">Email <span class="tl-req">*</span></label>
+                    <input class="tl-input" id="pf-email" type="email" name="email" value="<?php echo $email; ?>" required></div>
+                <div class="tl-field"><label class="tl-label" for="pf-acid">Academic number</label>
+                    <input class="tl-input" id="pf-acid" type="text" name="academic_id" value="<?php echo $academic_id; ?>"></div>
+                <div class="tl-field"><label class="tl-label" for="pf-gpa">GPA</label>
+                    <input class="tl-input" id="pf-gpa" type="number" step="0.01" min="0" max="5" name="gpa" value="<?php echo $gpa; ?>"></div>
+                <div class="tl-field"><label class="tl-label" for="pf-spec">Specialization</label>
+                    <input class="tl-input" id="pf-spec" type="text" name="specialization" value="<?php echo $specialization; ?>"></div>
+                <div class="tl-field"><label class="tl-label" for="pf-addr">Address</label>
+                    <input class="tl-input" id="pf-addr" type="text" name="address" value="<?php echo $address; ?>"></div>
+                <div class="tl-field" style="grid-column:1/-1;">
+                    <label class="tl-label" for="pf-cv">Upload new CV <span class="tl-opt">(PDF or Word)</span></label>
+                    <input class="tl-input" id="pf-cv" type="file" name="cv" accept=".pdf,.doc,.docx">
+                    <?php if ($student['cv_file_path']): ?><span class="tl-help">Current: <a href="<?php echo $cv_file_path; ?>" target="_blank">view file</a></span><?php endif; ?>
+                </div>
+            </div>
+            <div class="tl-flex tl-gap-sm" style="justify-content:flex-end;margin-top:1rem;">
+                <button type="button" id="cancelBtn" class="tl-btn tl-btn--ghost tl-btn--sm">Cancel</button>
+                <button type="submit" name="update_profile" class="tl-btn tl-btn--primary tl-btn--sm">Save changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<?php
+$tl_foot_extra = <<<'HTML'
 <script>
-document.getElementById('editBtn').addEventListener('click', function() {
-    document.getElementById('viewMode').classList.add('d-none');
-    document.getElementById('editMode').classList.remove('d-none');
-    this.classList.add('d-none');
-});
-
-document.getElementById('cancelBtn').addEventListener('click', function() {
-    document.getElementById('editMode').classList.add('d-none');
-    document.getElementById('viewMode').classList.remove('d-none');
-    document.getElementById('editBtn').classList.remove('d-none');
-});
+(function () {
+    var editBtn = document.getElementById('editBtn');
+    var cancelBtn = document.getElementById('cancelBtn');
+    var viewMode = document.getElementById('viewMode');
+    var editMode = document.getElementById('editMode');
+    if (editBtn) editBtn.addEventListener('click', function () {
+        viewMode.style.display = 'none'; editMode.style.display = ''; editBtn.style.display = 'none';
+        editMode.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () {
+        editMode.style.display = 'none'; viewMode.style.display = ''; editBtn.style.display = '';
+    });
+})();
 </script>
+HTML;
+include 'includes/footer.php';

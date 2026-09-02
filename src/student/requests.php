@@ -1,9 +1,11 @@
 <?php
+$tl_title  = 'Applications';
+$tl_active = 'requests';
 include 'includes/header.php';
 
 // Fetch user's requests
 $stmt = $pdo->prepare("
-    SELECT a.id, a.status, a.applied_at, a.notes, o.title as opportunity_title, t.company_name
+    SELECT a.id, a.status, a.applied_at, a.notes, o.title as opportunity_title, o.id as opportunity_id, t.company_name
     FROM applications a
     JOIN opportunities o ON a.opportunity_id = o.id
     JOIN training_supervisors t ON o.training_supervisor_id = t.user_id
@@ -12,80 +14,66 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$user_id]);
 $requests = $stmt->fetchAll();
+
+$counts = ['pending' => 0, 'accepted' => 0, 'rejected' => 0, 'interview' => 0];
+foreach ($requests as $r) { if (isset($counts[$r['status']])) $counts[$r['status']]++; }
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Requests</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Requests</p>
-            </div>
-        </div>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Student</div>
+        <h1>My Applications</h1>
+        <p>Every opportunity you’ve applied to and where it currently stands.</p>
     </div>
-    <!-- Header End -->
+    <div class="tl-dash-head__actions">
+        <a href="opportunities.php" class="tl-btn tl-btn--primary tl-btn--sm">Apply to more</a>
+    </div>
+</div>
 
-    <!-- Requests Table Start -->
-    <div class="container-fluid py-5">
-        <div class="container pt-5 pb-3">
-            <div class="text-center mb-5">
-                <h5 class="text-primary text-uppercase mb-3" style="letter-spacing: 5px;">Requests</h5>
+<div class="tl-metric-row">
+    <div class="tl-metric" data-tl-reveal><div class="tl-metric__value"><?php echo count($requests); ?></div><div class="tl-metric__label">Total applications</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="1"><div class="tl-metric__value"><?php echo $counts['pending']; ?></div><div class="tl-metric__label">Awaiting review</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="2"><div class="tl-metric__value"><?php echo $counts['accepted']; ?></div><div class="tl-metric__label">Accepted</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="3"><div class="tl-metric__value"><?php echo $counts['rejected']; ?></div><div class="tl-metric__label">Not selected</div></div>
+</div>
+
+<div class="tl-panel" data-tl-reveal>
+    <div class="tl-panel__head"><h2>Application history</h2></div>
+    <div class="tl-panel__body tl-panel__body--flush">
+        <?php if ($requests): ?>
+            <div class="tl-table-wrap" style="border:0;box-shadow:none;">
+                <table class="tl-table tl-table--cards">
+                    <thead>
+                        <tr><th>Entity</th><th>Opportunity</th><th>Applied</th><th>Status</th><th>Note</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($requests as $req): ?>
+                            <tr>
+                                <td data-label="Entity"><?php echo tl_esc($req['company_name']); ?></td>
+                                <td data-label="Opportunity">
+                                    <a class="tl-link" href="opportunity_detail.php?id=<?php echo (int) $req['opportunity_id']; ?>"><?php echo tl_esc($req['opportunity_title']); ?></a>
+                                </td>
+                                <td data-label="Applied"><?php echo tl_date($req['applied_at']); ?></td>
+                                <td data-label="Status"><?php echo tl_badge($req['status']); ?></td>
+                                <td data-label="Note">
+                                    <?php echo ($req['status'] === 'rejected' && !empty($req['notes']))
+                                        ? tl_esc($req['notes'])
+                                        : '<span class="tl-text-muted">—</span>'; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
-            <div class="">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table user-table no-wrap">
-                                <thead>
-                                    <tr>
-                                        <th class="border-top-0">#</th>
-                                        <th class="border-top-0">Company Name</th>
-                                        <th class="border-top-0">Training Opportunity</th>
-                                        <th class="border-top-0">Status</th>
-                                        <th class="border-top-0">Rejection Reason (if any)</th>
-                                        <th class="border-top-0">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if(count($requests) > 0): ?>
-                                        <?php $count = 1; foreach($requests as $req): ?>
-                                            <tr>
-                                                <td><?php echo $count++; ?></td>
-                                                <td><?php echo htmlspecialchars($req['company_name']); ?></td>
-                                                <td><?php echo htmlspecialchars($req['opportunity_title']); ?></td>
-                                                <td>
-                                                    <?php 
-                                                        $status = ucfirst($req['status']); 
-                                                        if($status == 'Accepted') echo '<span class="text-success font-weight-bold">'.$status.'</span>';
-                                                        elseif($status == 'Pending') echo '<span class="text-warning font-weight-bold">'.$status.'</span>';
-                                                        else echo '<span class="text-danger font-weight-bold">'.$status.'</span>';
-                                                    ?>
-                                                </td>
-                                                <td><?php echo $req['status'] == 'rejected' && !empty($req['notes']) ? htmlspecialchars($req['notes']) : '-----'; ?></td>
-                                                <td>
-                                                    <?php if($req['status'] == 'pending'): ?>
-                                                        <span class="text-muted">Wait for update</span>
-                                                    <?php else: ?>
-                                                        -----
-                                                    <?php endif; ?>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <tr>
-                                            <td colspan="6" class="text-center">No requests found.</td>
-                                        </tr>
-                                    <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+        <?php else: ?>
+            <div class="tl-empty" style="border:0;">
+                <svg class="tl-empty__art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 24h48l12 12v60H30z"/><path d="M44 56h32M44 72h20"/></svg>
+                <h3>No applications yet</h3>
+                <p>When you apply to a training opportunity it appears here with its live status.</p>
+                <a href="opportunities.php" class="tl-btn tl-btn--primary">Browse opportunities</a>
             </div>
-        </div>
+        <?php endif; ?>
     </div>
-    <!-- Requests Table End -->
+</div>
 
 <?php include 'includes/footer.php'; ?>

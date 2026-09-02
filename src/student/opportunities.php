@@ -1,128 +1,99 @@
 <?php
+$tl_title  = 'Opportunities';
+$tl_active = 'opportunities';
 include 'includes/header.php';
 
 $search_query = trim($_POST['query'] ?? ($_GET['query'] ?? ''));
 
 $sql = "
-    SELECT o.id, o.title, o.start_date, o.end_date, t.company_name, t.location
+    SELECT o.id, o.title, o.start_date, o.end_date, o.deadline, t.company_name, t.location, t.logo_path
     FROM opportunities o
     JOIN training_supervisors t ON o.training_supervisor_id = t.user_id
     JOIN users u ON t.user_id = u.id
     WHERE o.status = 'open' AND t.company_status = 'approved' AND u.status = 1
 ";
 $params = [];
-
 if ($search_query) {
     $sql .= " AND (o.title LIKE ? OR t.company_name LIKE ?)";
     $params[] = "%$search_query%";
     $params[] = "%$search_query%";
 }
-
 $sql .= " ORDER BY o.created_at DESC";
-
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $opportunities = $stmt->fetchAll();
+
+// Which ones the student already applied to
+$applied = [];
+$st = $pdo->prepare("SELECT opportunity_id, status FROM applications WHERE student_id = ?");
+$st->execute([$user_id]);
+foreach ($st->fetchAll() as $r) { $applied[$r['opportunity_id']] = $r['status']; }
 ?>
-<style>
-    .courses-list-item {
-        height: auto !important;
-        min-height: 250px;
-        background: #1C4A64 !important;
-        transition: all 0.3s ease;
-        border-radius: 8px;
-    }
 
-    .courses-list-item:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-        text-decoration: none;
-    }
-
-    .courses-list-item .courses-text {
-        position: relative !important;
-        height: 100% !important;
-        background: transparent !important;
-        justify-content: center !important;
-        padding: 20px 0;
-    }
-</style>
-
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h6 class="text-white display-1">Training Opportunities</h6>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Training Opportunities</p>
-            </div>
-            <div class="mx-auto mb-5" style="width: 100%; max-width: 600px;">
-                <form method="post" action="opportunities.php">
-                    <div class="input-group">
-                        <input type="text" name="query" required class="form-control border-light"
-                            style="padding: 30px 25px;" value="<?php echo htmlspecialchars($search_query); ?>" placeholder="Search for any training opportunity">
-                        <div class="input-group-append">
-                            <button name="search" type="submit" class="btn btn-secondary px-4 px-lg-5">Search</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Student</div>
+        <h1>Training Opportunities</h1>
+        <p>Open placements from approved training entities.</p>
     </div>
-    <!-- Header End -->
+</div>
 
-    <!-- Courses Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
-            <div class="row mx-0 justify-content-center">
-                <div class="col-lg-8">
-                    <div class="section-title text-center position-relative mb-4">
-                        <h1 class="d-inline-block position-relative text-secondary text-uppercase pb-2">Training Opportunities</h1>
+<form method="post" action="opportunities.php" role="search" style="max-width:520px;margin-bottom:2rem;" data-tl-reveal>
+    <div class="tl-input-group">
+        <input type="text" name="query" class="tl-input" value="<?php echo tl_esc($search_query); ?>"
+               placeholder="Search by role or entity…" aria-label="Search opportunities">
+        <button type="submit" name="search" class="tl-btn tl-btn--primary"><i class="fa fa-search" aria-hidden="true"></i></button>
+    </div>
+    <?php if ($search_query): ?>
+        <p class="tl-help" style="margin-top:.5rem;"><?php echo count($opportunities); ?> result(s) &middot; <a class="tl-link" href="opportunities.php">clear</a></p>
+    <?php endif; ?>
+</form>
+
+<?php if ($opportunities): ?>
+    <div class="tl-grid tl-grid--3">
+        <?php foreach ($opportunities as $op):
+            $months = 0;
+            if (!empty($op['start_date']) && !empty($op['end_date'])) {
+                $d = (new DateTime($op['start_date']))->diff(new DateTime($op['end_date']));
+                $months = $d->m + $d->y * 12;
+            }
+            $st = $applied[$op['id']] ?? null;
+        ?>
+            <article class="tl-opp" data-tl-reveal>
+                <div class="tl-opp__top">
+                    <div class="tl-opp__brand">
+                        <img src="<?php echo tl_logo_src($op['logo_path']); ?>" alt="" onerror="this.src='../img/logo-placeholder.svg'">
+                        <span><?php echo tl_esc($op['company_name']); ?></span>
                     </div>
+                    <h2 class="tl-opp__title"><?php echo tl_esc($op['title']); ?></h2>
                 </div>
-            </div>
-            <div class="row">
-                <?php if (count($opportunities) > 0): ?>
-                    <?php foreach ($opportunities as $opp): 
-                        $start = new DateTime($opp['start_date']);
-                        $end = new DateTime($opp['end_date']);
-                        $diff = $start->diff($end);
-                        $months = $diff->m + ($diff->y * 12);
-                        if ($months == 0 && $diff->d > 0) $months = 1; 
-                    ?>
-                    <div class="col-lg-4 col-md-6 pb-4">
-                        <a class="courses-list-item position-relative d-block overflow-hidden mb-2"
-                            href="opportunity_detail.php?id=<?php echo $opp['id']; ?>">
-                            <div class="courses-text">
-                                <h4 class="text-center text-white px-3"><?php echo htmlspecialchars($opp['title']); ?></h4>
-                                <div class="border-top w-100 mt-3">
-                                    <div class="p-4">
-                                        <div class="d-flex justify-content-between mb-2">
-                                            <span class="text-white"><i class="fa fa-user mr-2"></i><?php echo htmlspecialchars($opp['company_name']); ?></span>
-                                            <span class="text-white"><i class="fa fa-map-marker-alt mr-2"></i><?php echo htmlspecialchars($opp['location']); ?></span>
-                                        </div>
-                                        <div class="d-flex justify-content-between">
-                                            <span class="text-white"><i class="fa fa-clock mr-2"></i><?php echo $months; ?> Months</span>
-                                            <span class="text-white"><i class="fa fa-calendar-alt mr-2"></i><?php echo $start->format('M j, Y'); ?></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                <div class="tl-opp__body">
+                    <div class="tl-opp__row"><i class="fa fa-map-marker-alt" aria-hidden="true"></i><?php echo tl_esc($op['location']); ?></div>
+                    <div class="tl-opp__row"><i class="fa fa-clock" aria-hidden="true"></i><?php echo $months > 0 ? $months . ' months' : 'Flexible'; ?></div>
+                    <div class="tl-opp__row"><i class="fa fa-play-circle" aria-hidden="true"></i><?php echo !empty($op['start_date']) ? tl_date($op['start_date']) : 'TBA'; ?></div>
+                    <div class="tl-opp__row"><i class="fa fa-hourglass-half" aria-hidden="true"></i><?php echo !empty($op['deadline']) ? 'By ' . tl_date($op['deadline']) : 'Rolling'; ?></div>
+                </div>
+                <div class="tl-opp__foot">
+                    <?php if ($st): ?>
+                        <span class="tl-btn tl-btn--outline tl-btn--sm tl-btn--block" style="cursor:default;pointer-events:none;">
+                            <?php echo ucfirst($st) === 'Pending' ? 'Applied · pending' : 'Applied · ' . tl_esc($st); ?>
+                        </span>
+                    <?php else: ?>
+                        <a href="opportunity_detail.php?id=<?php echo (int) $op['id']; ?>" class="tl-btn tl-btn--primary tl-btn--sm tl-btn--block">
+                            View &amp; apply <i class="fa fa-arrow-right tl-btn-arrow" aria-hidden="true"></i>
                         </a>
-                        <div>
-                            <a class="btn btn-primary" style="width: 350px" href="opportunity_detail.php?id=<?php echo $opp['id']; ?>"><?php echo htmlspecialchars($opp['title']); ?></a>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <div class="col-12 text-center">
-                        <p>No training opportunities found.</p>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
+                    <?php endif; ?>
+                </div>
+            </article>
+        <?php endforeach; ?>
     </div>
-    <!-- Courses End -->
+<?php else: ?>
+    <div class="tl-empty" data-tl-reveal>
+        <svg class="tl-empty__art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="54" cy="54" r="30"/><path d="M76 76l22 22"/></svg>
+        <h3><?php echo $search_query ? 'No opportunities match your search' : 'No open opportunities right now'; ?></h3>
+        <p><?php echo $search_query ? 'Try a broader term.' : 'New placements are published regularly — check back soon.'; ?></p>
+        <?php if ($search_query): ?><a href="opportunities.php" class="tl-btn tl-btn--primary">Show all</a><?php endif; ?>
+    </div>
+<?php endif; ?>
 
 <?php include 'includes/footer.php'; ?>

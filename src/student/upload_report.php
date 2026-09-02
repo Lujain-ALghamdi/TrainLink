@@ -1,7 +1,9 @@
 <?php
+$tl_title  = 'Reports';
+$tl_active = 'upload_report';
 include 'includes/header.php';
 
-// Handle file upload
+// Handle file upload (unchanged logic)
 $msg = '';
 $msg_type = '';
 
@@ -10,16 +12,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['report'])) {
     $oppo_id = $_POST['oppo_id'];
     $title = $_POST['report_title'];
     $desc = $_POST['report_description'];
-    
+
     $target_dir = "../uploads/reports/";
     if (!is_dir($target_dir)) {
         mkdir($target_dir, 0777, true);
     }
-    
+
     $file_name = time() . '_' . preg_replace('/[^a-zA-Z0-9.\-_]/', '', basename($_FILES["report"]["name"]));
     $target_file = $target_dir . $file_name;
-    
-    // Check file size (10MB)
+
     if ($_FILES["report"]["size"] > 10 * 1024 * 1024) {
         $msg = "File size must be less than 10MB.";
         $msg_type = "danger";
@@ -48,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['report'])) {
 
 // Fetch student's accepted opportunity
 $stmt = $pdo->prepare("
-    SELECT o.id, o.title 
+    SELECT o.id, o.title
     FROM applications a
     JOIN opportunities o ON a.opportunity_id = o.id
     WHERE a.student_id = ? AND a.status = 'accepted'
@@ -60,7 +61,7 @@ $opportunity = $stmt->fetch();
 // Fetch reports for the list
 $stmt = $pdo->prepare("
     SELECT r.*, o.title as training, ts.company_name as provider, u.full_name as evaluator_name, u2.full_name as supervisor_name
-    FROM reports r 
+    FROM reports r
     JOIN opportunities o ON r.opportunity_id = o.id
     JOIN training_supervisors ts ON o.training_supervisor_id = ts.user_id
     JOIN users t ON ts.user_id = t.id
@@ -74,12 +75,7 @@ $stmt->execute([$user_id]);
 $reports_db = $stmt->fetchAll();
 
 $reports_data = [];
-$stats = [
-    'total' => count($reports_db),
-    'evaluated' => 0,
-    'pending' => 0,
-    'total_score' => 0
-];
+$stats = ['total' => count($reports_db), 'evaluated' => 0, 'pending' => 0, 'total_score' => 0];
 
 foreach ($reports_db as $r) {
     if ($r['status'] == 'evaluated') {
@@ -88,7 +84,7 @@ foreach ($reports_db as $r) {
     } elseif ($r['status'] == 'pending') {
         $stats['pending']++;
     }
-    
+
     $reports_data[] = [
         'id' => $r['id'],
         'title' => $r['title'],
@@ -108,318 +104,162 @@ foreach ($reports_db as $r) {
     ];
 }
 $avg_score = $stats['evaluated'] > 0 ? round($stats['total_score'] / $stats['evaluated']) : 0;
-$score_percentage = $avg_score;
-$reports_percentage = $stats['total'] > 0 ? min(100, round(($stats['total'] / 8) * 100)) : 0; // Assume 8 is expected
-
 $reports_json = json_encode($reports_data);
 ?>
 
 <style>
-/* From html css */
-::placeholder { text-align: right; }
-.reports-container { background: white; border-radius: 10px; padding: 20px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); }
-.report-card { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #1D4231; }
-.report-status { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
-.status-pending { background: #fff3cd; color: #856404; }
-.status-evaluated { background: #d4edda; color: #155724; }
-.status-late { background: #f8d7da; color: #721c24; }
-.report-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e9ecef; }
-.upload-form-container { background: #f8f9fa; border-radius: 10px; padding: 25px; margin-bottom: 30px; }
-.stats-card { background: white; border-radius: 8px; padding: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); margin-bottom: 15px; }
-.stats-number { font-size: 2rem; font-weight: bold; color: #1D4231; margin-bottom: 5px; }
-.empty-state { text-align: center; padding: 40px 20px; color: #6c757d; }
-.empty-state-icon { font-size: 4rem; color: #dee2e6; margin-bottom: 20px; }
-.evaluation-card { background: #e8f5e8; border-radius: 8px; padding: 15px; margin-top: 10px; border-left: 4px solid #28a745; }
+    .report-card { background: var(--tl-surface-2); border-radius: var(--tl-r-xs); padding: 1.1rem; margin-bottom: .9rem; border-left: 4px solid var(--tl-primary); }
+    .report-status { padding: .3rem .7rem; border-radius: 999px; font-size: .72rem; font-weight: 700; display: inline-block; }
+    .status-pending { background: var(--tl-warning-bg); color: #9a6a12; }
+    .status-evaluated { background: var(--tl-success-bg); color: #167a50; }
+    .status-late { background: var(--tl-danger-bg); color: #a3313b; }
+    .report-details { margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--tl-border); }
+    .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--tl-muted); }
+    .empty-state-icon { font-size: 3rem; color: var(--tl-primary-200); margin-bottom: 1rem; }
 </style>
 
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Reports & Assessments</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Reports</p>
-            </div>
-        </div>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Student</div>
+        <h1>Training Reports</h1>
+        <p>Upload weekly and final reports and review supervisor evaluations.</p>
     </div>
+</div>
 
-    <div class="container-fluid py-5">
-        <div class="container py-5">
+<?php if ($msg): ?>
+    <div class="alert alert-<?php echo htmlspecialchars($msg_type); ?>" role="alert"
+         data-tl-toast data-type="<?php echo htmlspecialchars($msg_type); ?>"><?php echo htmlspecialchars($msg); ?></div>
+<?php endif; ?>
 
-            <?php if($msg): ?>
-                <div class="alert alert-<?php echo $msg_type; ?> alert-dismissible fade show text-center" role="alert">
-                    <?php echo $msg; ?>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
+<div class="tl-metric-row">
+    <div class="tl-metric" data-tl-reveal><div class="tl-metric__value"><?php echo $stats['total']; ?></div><div class="tl-metric__label">Total reports</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="1"><div class="tl-metric__value"><?php echo $stats['evaluated']; ?></div><div class="tl-metric__label">Evaluated</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="2"><div class="tl-metric__value"><?php echo $stats['pending']; ?></div><div class="tl-metric__label">Pending</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="3"><div class="tl-metric__value"><?php echo $stats['evaluated'] > 0 ? $avg_score . '<span style="font-size:1rem;color:var(--tl-muted)">/100</span>' : '—'; ?></div><div class="tl-metric__label">Average score</div></div>
+</div>
+
+<div class="tl-grid-3-1">
+    <div>
+        <div class="tl-panel" data-tl-reveal>
+            <div class="tl-panel__head"><h2><i class="fa fa-upload text-primary" aria-hidden="true"></i>&nbsp; Upload a new report</h2></div>
+            <div class="tl-panel__body">
+                <form id="reportForm" method="post" enctype="multipart/form-data">
+                    <div class="tl-field">
+                        <label class="tl-label" for="rf-file">Report file <span class="tl-req">*</span></label>
+                        <input class="tl-input" id="rf-file" type="file" name="report" accept=".pdf,.doc,.docx" required>
+                        <span class="tl-help">PDF or Word, max 10&nbsp;MB.</span>
+                    </div>
+                    <div class="tl-field">
+                        <label class="tl-label" for="rf-type">Report type <span class="tl-req">*</span></label>
+                        <select class="tl-select" id="rf-type" name="report_type" required>
+                            <option value="" disabled selected>Choose report type</option>
+                            <option value="weekly">Weekly report</option>
+                            <option value="midterm">Midterm report</option>
+                            <option value="final">Final report</option>
+                        </select>
+                    </div>
+                    <div class="tl-field">
+                        <label class="tl-label">Training opportunity</label>
+                        <?php if ($opportunity): ?>
+                            <input class="tl-input" type="text" readonly value="<?php echo htmlspecialchars($opportunity['title']); ?>">
+                            <input type="hidden" name="oppo_id" value="<?php echo (int) $opportunity['id']; ?>">
+                        <?php else: ?>
+                            <input class="tl-input" type="text" readonly value="No accepted opportunity found">
+                            <input type="hidden" name="oppo_id" value="">
+                        <?php endif; ?>
+                    </div>
+                    <div class="tl-field">
+                        <label class="tl-label" for="rf-title">Report title <span class="tl-req">*</span></label>
+                        <input class="tl-input" id="rf-title" type="text" name="report_title" placeholder="e.g. Week 5 progress report" required>
+                    </div>
+                    <div class="tl-field">
+                        <label class="tl-label" for="rf-desc">Description <span class="tl-opt">(optional)</span></label>
+                        <textarea class="tl-textarea" id="rf-desc" name="report_description" rows="3" placeholder="What does this report cover?"></textarea>
+                    </div>
+                    <button class="tl-btn tl-btn--primary tl-btn--block" type="submit" <?php echo !$opportunity ? 'disabled' : ''; ?>>
+                        <i class="fa fa-upload" aria-hidden="true"></i> Upload report
                     </button>
-                </div>
-            <?php endif; ?>
-
-            <!-- Page Header -->
-            <div class="row mb-4">
-                <div class="col-lg-12">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2 class="mb-1">Training Reports</h2>
-                            <p class="text-muted">Upload reports and view evaluations</p>
-                        </div>
-                    </div>
-                </div>
+                    <?php if (!$opportunity): ?><p class="tl-help" style="margin-top:.6rem;">You need an accepted training placement before uploading reports.</p><?php endif; ?>
+                </form>
             </div>
+        </div>
 
-            <!-- Statistics Cards -->
-            <div class="row mb-4">
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-number"><?php echo $stats['total']; ?></div>
-                        <div class="stats-label">Total Reports</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-number"><?php echo $stats['evaluated']; ?></div>
-                        <div class="stats-label">Evaluated</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-number"><?php echo $stats['pending']; ?></div>
-                        <div class="stats-label">Pending</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="stats-card">
-                        <div class="stats-number"><?php echo $avg_score; ?>/100</div>
-                        <div class="stats-label">Average Score</div>
-                    </div>
-                </div>
-            </div>
-
-
-            <div class="row">
-                <!-- Left Column - Reports List & Upload Form -->
-                <div class="col-lg-8">
-                    <!-- Upload New Report Form -->
-                    <div class="upload-form-container">
-                        <h4 class="mb-3">
-                            <i class="fa fa-upload mr-2 text-primary"></i>Upload New Report
-                        </h4>
-                        <form id="reportForm" method="post" enctype="multipart/form-data">
-                            <div class="form-row">
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label style="text-align: right;" dir="rtl">Report File</label>
-                                        <input type="file" name="report" class="form-control bg-light border-0" required
-                                            style="padding: 20px;">
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label style="text-align: right;" dir="rtl">Report Type</label>
-                                        <select name="report_type" class="form-control bg-light border-0" required
-                                            style="padding: 10px;">
-                                            <option value="" disabled selected>Choose Report Type</option>
-                                            <option value="weekly">Weekly Report</option>
-                                            <option value="final">Final Report</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label style="text-align: right;" dir="rtl">Training Opportunity</label>
-                                        <?php if($opportunity): ?>
-                                            <input type="text" class="form-control bg-light border-0" readonly style="padding: 20px;" value="<?php echo htmlspecialchars($opportunity['title']); ?>">
-                                            <input type="hidden" name="oppo_id" value="<?php echo $opportunity['id']; ?>">
-                                        <?php else: ?>
-                                            <input type="text" class="form-control bg-light border-0" readonly style="padding: 20px;" value="No accepted opportunity found">
-                                            <input type="hidden" name="oppo_id" value="" required>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label style="text-align: right;" dir="rtl">Report Title</label>
-                                        <input type="text" name="report_title" class="form-control bg-light border-0"
-                                            placeholder="e.g., Week 5 Progress Report" required style="padding: 20px;">
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-12">
-                                    <div class="form-group">
-                                        <label style="text-align: right;" dir="rtl">Description (Optional)</label>
-                                        <textarea name="report_description" class="form-control bg-light border-0"
-                                            rows="3" placeholder="Brief description of what this report covers..."
-                                            style="padding: 10px;"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="col-sm-12">
-                                    <button class="btn btn-primary btn-block" type="submit" style="height: 50px" <?php echo !$opportunity ? 'disabled' : ''; ?>>
-                                        <i class="fa fa-upload mr-2"></i>Upload Report
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Recent Reports -->
-                    <div class="reports-container">
-                        <h4 class="mb-3">
-                            <i class="fa fa-file-alt mr-2 text-primary"></i>Recent Reports
-                        </h4>
-                        <div id="reportsList">
-                            <!-- Reports will be loaded here -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column - Deadlines & Guidelines -->
-                <div class="col-lg-4">
-
-                    <!-- Report Guidelines -->
-                    <div class="reports-container">
-                        <h4 class="mb-3">
-                            <i class="fa fa-info-circle mr-2 text-primary"></i>Report Guidelines
-                        </h4>
-                        <ul class="pl-3 mb-0">
-                            <li class="mb-2">Weekly reports due every Friday</li>
-                            <li class="mb-2">Final report due at training completion</li>
-                            <li class="mb-2">PDF or Word format only</li>
-                            <li class="mb-2">Maximum file size: 10MB</li>
-                            <li class="mb-2">Include specific achievements</li>
-                            <li>Mention challenges faced</li>
-                        </ul>
-                    </div>
-
-                    <!-- Training Progress -->
-                    <div class="reports-container">
-                        <h4 class="mb-3">
-                            <i class="fa fa-chart-line mr-2 text-primary"></i>Training Progress
-                        </h4>
-                        <p class="mb-2">Reports Submitted: <?php echo $stats['total']; ?>/8</p>
-                        <div class="progress mb-3" style="height: 10px;">
-                            <div class="progress-bar bg-success" style="width: <?php echo $reports_percentage; ?>%"></div>
-                        </div>
-                        <p class="mb-2">Average Evaluation Score: <?php echo $avg_score; ?>/100</p>
-                        <div class="progress" style="height: 10px;">
-                            <div class="progress-bar bg-info" style="width: <?php echo $score_percentage; ?>%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="tl-panel" data-tl-reveal>
+            <div class="tl-panel__head"><h2><i class="fa fa-file-alt text-primary" aria-hidden="true"></i>&nbsp; Submitted reports</h2></div>
+            <div class="tl-panel__body"><div id="reportsList"></div></div>
         </div>
     </div>
 
-<?php include 'includes/footer.php'; ?>
+    <div>
+        <div class="tl-panel" data-tl-reveal>
+            <div class="tl-panel__head"><h3>Report guidelines</h3></div>
+            <div class="tl-panel__body">
+                <ul class="pl-3 mb-0" style="line-height:1.9;color:var(--tl-muted);">
+                    <li>Weekly reports due every Friday</li>
+                    <li>Final report due at training completion</li>
+                    <li>PDF or Word only, up to 10&nbsp;MB</li>
+                    <li>Include specific achievements</li>
+                    <li>Mention challenges faced</li>
+                </ul>
+            </div>
+        </div>
+        <div class="tl-panel" data-tl-reveal>
+            <div class="tl-panel__head"><h3>Progress</h3></div>
+            <div class="tl-panel__body">
+                <p class="mb-1" style="font-size:.88rem;color:var(--tl-muted);">Reports submitted: <?php echo $stats['total']; ?></p>
+                <p class="mb-1" style="font-size:.88rem;color:var(--tl-muted);">Evaluated: <?php echo $stats['evaluated']; ?></p>
+                <?php if ($stats['evaluated'] > 0): ?>
+                    <p class="mb-1" style="font-size:.88rem;color:var(--tl-muted);">Average score: <?php echo $avg_score; ?>/100</p>
+                    <div class="progress" style="margin-top:.5rem;"><div class="progress-bar bg-info" style="width:<?php echo $avg_score; ?>%"></div></div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
 
+<?php
+ob_start(); ?>
 <script>
     const reports = <?php echo $reports_json; ?>;
-
-    document.addEventListener('DOMContentLoaded', function () {
-        loadReports();
-    });
-
+    document.addEventListener('DOMContentLoaded', loadReports);
     function loadReports() {
-        const reportsList = document.getElementById('reportsList');
-
-        if (reports.length === 0) {
-            reportsList.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-state-icon">
-                    <i class="fa fa-file-upload"></i>
-                </div>
-                <h5>No Reports Yet</h5>
-                <p class="mb-0">Upload your first training report to get started</p>
-            </div>
-        `;
+        const list = document.getElementById('reportsList');
+        if (!reports.length) {
+            list.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fa fa-file-upload"></i></div><h5>No reports yet</h5><p class="mb-0">Upload your first training report to get started.</p></div>';
             return;
         }
-
+        const sorted = [...reports].sort((a, b) => new Date(b.date) - new Date(a.date));
         let html = '';
-
-        // Sort by date (newest first)
-        const sortedReports = [...reports].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-        sortedReports.forEach(report => {
-            const date = new Date(report.date);
-            const formattedDate = date.toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            });
-
-            let statusBadge = '';
-            switch (report.status) {
-                case 'evaluated':
-                    statusBadge = `<span class="report-status status-evaluated">
-                    <i class="fa fa-check mr-1"></i>Evaluated
-                </span>`;
-                    break;
-                case 'pending':
-                    statusBadge = `<span class="report-status status-pending">
-                    <i class="fa fa-clock mr-1"></i>Pending
-                </span>`;
-                    break;
-                case 'late':
-                    statusBadge = `<span class="report-status status-late">
-                    <i class="fa fa-exclamation-triangle mr-1"></i>Late
-                </span>`;
-                    break;
-            }
-
+        sorted.forEach(r => {
+            const d = new Date(r.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            let badge = '';
+            if (r.status === 'evaluated') badge = '<span class="report-status status-evaluated"><i class="fa fa-check mr-1"></i>Evaluated</span>';
+            else if (r.status === 'pending') badge = '<span class="report-status status-pending"><i class="fa fa-clock mr-1"></i>Pending</span>';
+            else if (r.status === 'late') badge = '<span class="report-status status-late"><i class="fa fa-exclamation-triangle mr-1"></i>Late</span>';
             html += `
-            <div class="report-card" data-report-id="${report.id}" data-status="${report.status}" data-type="${report.type}">
+            <div class="report-card">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0">${report.title}</h6>
-                    ${statusBadge}
+                    <h6 class="mb-0">${r.title}</h6>${badge}
                 </div>
-                
-                <div class="d-flex justify-content-between mb-2">
-                    <div>
-                        <small class="text-muted">
-                            <i class="fa fa-briefcase mr-1"></i>${report.training}
-                        </small>
-                    </div>
-                    <div>
-                        <small class="text-muted">
-                            <i class="fa fa-calendar mr-1"></i>${formattedDate}
-                        </small>
-                    </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size:.82rem;color:var(--tl-muted);">
+                    <span><i class="fa fa-briefcase mr-1"></i>${r.training}</span>
+                    <span><i class="fa fa-calendar mr-1"></i>${d}</span>
                 </div>
-                
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div>
-                        <small class="text-muted">
-                            <i class="fa fa-file mr-1"></i>${report.fileName} (${report.fileSize})
-                        </small>
-                    </div>
-                    <div>
-                        <a href="${report.fileUrl}" download class="btn btn-outline-primary btn-sm">
-                            <i class="fa fa-download mr-1"></i>Download
-                        </a>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="font-size:.82rem;color:var(--tl-muted);"><i class="fa fa-file mr-1"></i>${r.fileName} (${r.fileSize})</span>
+                    <a href="${r.fileUrl}" download class="btn btn-outline-primary btn-sm"><i class="fa fa-download mr-1"></i>Download</a>
                 </div>
-                
-                ${report.status === 'evaluated' ? `
-                    <div class="report-details">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div>
-                                <strong>Score: ${report.score}/100</strong>
-                            </div>
-                        </div>
-                        <p class="mb-1"><strong>Evaluation:</strong> ${report.evaluation}</p>
-                        <p class="mb-1"><strong>Evaluator:</strong> ${report.evaluator}</p>
-                    </div>
-                ` : ''}
-            </div>
-        `;
+                ${r.status === 'evaluated' ? `
+                <div class="report-details">
+                    <strong>Score: ${r.score}/100</strong>
+                    ${r.evaluation ? `<p class="mb-1 mt-2"><strong>Feedback:</strong> ${r.evaluation}</p>` : ''}
+                    <p class="mb-0"><strong>Evaluator:</strong> ${r.evaluator}</p>
+                </div>` : ''}
+            </div>`;
         });
-
-        reportsList.innerHTML = html;
+        list.innerHTML = html;
     }
 </script>
+<?php
+$tl_foot_extra = ob_get_clean();
+include 'includes/footer.php';

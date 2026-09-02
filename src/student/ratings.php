@@ -1,4 +1,6 @@
 <?php
+$tl_title  = 'Feedback';
+$tl_active = 'ratings';
 include 'includes/header.php';
 
 // Fetch user's accepted opportunity for rating
@@ -50,255 +52,120 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rate'])) {
 ?>
 
 <style>
-/* CSS from HTML */
-body, * { direction: ltr !important; text-align: left !important; }
-.rating-card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); border-left: 4px solid #1D4231; }
-.rating-stars { font-size: 24px; color: #ffc107; margin-bottom: 10px; cursor: pointer; }
-.rating-stars .far { color: #ddd; }
-.rating-stars .fas { color: #ffc107; }
-.comment-card { background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 15px; border: 1px solid #e9ecef; }
-.comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.comment-rating { color: #ffc107; font-size: 14px; }
-.provider-card { background: white; border-radius: 8px; padding: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); margin-bottom: 15px; transition: transform 0.3s ease; }
-.provider-card:hover { transform: translateY(-5px); }
-.provider-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; }
-.rating-form-container { background: #f8f9fa; border-radius: 10px; padding: 25px; margin-bottom: 30px; }
-.rating-criteria { margin-bottom: 20px; }
-.criteria-item { margin-bottom: 15px; }
-.criteria-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-.progress-bar-rating { height: 8px; border-radius: 4px; background: #e9ecef; overflow: hidden; }
-.progress-fill { height: 100%; background: #1D4231; transition: width 0.3s ease; }
-.filter-buttons { margin-bottom: 20px; }
-.filter-btn { margin-right: 10px; margin-bottom: 10px; }
-.rating-summary { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; text-align: center; }
-.average-rating { font-size: 3rem; font-weight: bold; color: #1D4231; margin-bottom: 10px; }
-.review-count { color: #6c757d; margin-bottom: 20px; }
-.empty-state { text-align: center; padding: 40px 20px; color: #6c757d; }
-.empty-state-icon { font-size: 4rem; color: #dee2e6; margin-bottom: 20px; }
+    .rating-stars { font-size: 22px; color: #e0a63b; cursor: pointer; }
+    .rating-stars .far { color: var(--tl-border-strong); }
+    .rating-stars .fas { color: #e0a63b; }
+    .criteria-item { margin-bottom: 1.15rem; }
+    .criteria-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: .35rem; font-weight: 600; color: var(--tl-ink); }
+    .progress-bar-rating { height: 8px; border-radius: 999px; background: var(--tl-surface-2); overflow: hidden; margin-top: .4rem; }
+    .progress-fill { height: 100%; background: var(--tl-primary); transition: width .3s ease; }
 </style>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Rate Your Training</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Rate Your Training</p>
-            </div>
-        </div>
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Student</div>
+        <h1>Rate Your Training</h1>
+        <p>Share feedback about your training entity — it helps future students and the university.</p>
     </div>
-    <!-- Header End -->
+</div>
 
-    <!-- Ratings Content Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
+<?php if ($msg): ?>
+    <div class="alert alert-<?php echo htmlspecialchars($msg_type); ?>" role="alert"
+         data-tl-toast data-type="<?php echo htmlspecialchars($msg_type); ?>"><?php echo htmlspecialchars($msg); ?></div>
+<?php endif; ?>
 
-            <?php if($msg): ?>
-                <div class="alert alert-<?php echo $msg_type; ?> alert-dismissible fade show text-center" role="alert">
-                    <?php echo $msg; ?>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            <?php endif; ?>
-
-            <!-- Page Header -->
-            <div class="row mb-4">
-                <div class="col-lg-12 text-center">
-                    <h2 class="mb-1">Rate Your Training Experience</h2>
-                    <p class="text-muted">Share your feedback about your training experience</p>
-                </div>
+<div class="tl-panel" data-tl-reveal style="max-width:720px;">
+    <div class="tl-panel__head"><h2>Your feedback</h2></div>
+    <div class="tl-panel__body">
+        <form id="ratingForm" method="post" action="ratings.php">
+            <div class="tl-field">
+                <label class="tl-label">Training opportunity</label>
+                <?php if ($opportunity): ?>
+                    <input class="tl-input" type="text" readonly value="<?php echo htmlspecialchars($opportunity['title'] . ' — ' . $opportunity['company_name']); ?>">
+                    <input type="hidden" name="oppo_info" value="<?php echo $opportunity['oppo_id'] . '_' . $opportunity['ts_id']; ?>">
+                <?php else: ?>
+                    <div class="alert alert-warning" style="margin:0;">You don’t have an accepted training opportunity to rate yet.</div>
+                <?php endif; ?>
             </div>
 
-            <div class="row justify-content-center">
-                <div class="col-lg-8">
-                    <div id="ratingFormContainer" class="rating-form-container">
-                        <form id="ratingForm" method="post" action="ratings.php">
-
-                            <div class="form-group mb-4">
-                                <label style="font-weight: bold;">Training Opportunity to Rate:</label>
-                                <?php if($opportunity): ?>
-                                    <input type="text" class="form-control bg-light border-0" readonly style="padding: 10px; height: 50px;" value="<?php echo htmlspecialchars($opportunity['title'] . ' (' . $opportunity['company_name'] . ')'); ?>">
-                                    <input type="hidden" name="oppo_info" value="<?php echo $opportunity['oppo_id'] . '_' . $opportunity['ts_id']; ?>">
-                                <?php else: ?>
-                                    <div class="alert alert-warning">You don't have an accepted training opportunity to rate yet.</div>
-                                <?php endif; ?>
-                            </div>
-
-                            <div class="rating-criteria mt-4">
-                                <h6 class="mb-3" style="font-weight: bold;">Rate your experience:</h6>
-
-                                <!-- Quality -->
-                                <div class="criteria-item">
-                                    <div class="criteria-label">
-                                        <span>Training Quality</span>
-                                        <span id="qualityScore">0</span>
-                                    </div>
-                                    <input type="hidden" name="quality" id="qualityInput" value="0">
-                                    <div class="rating-stars" id="qualityStars">
-                                        <i class="far fa-star" data-rating="1" data-criteria="quality"></i>
-                                        <i class="far fa-star" data-rating="2" data-criteria="quality"></i>
-                                        <i class="far fa-star" data-rating="3" data-criteria="quality"></i>
-                                        <i class="far fa-star" data-rating="4" data-criteria="quality"></i>
-                                        <i class="far fa-star" data-rating="5" data-criteria="quality"></i>
-                                    </div>
-                                    <div class="progress-bar-rating mt-2">
-                                        <div class="progress-fill" id="qualityProgress" style="width: 0%"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Support -->
-                                <div class="criteria-item">
-                                    <div class="criteria-label">
-                                        <span>Mentor Support</span>
-                                        <span id="supportScore">0</span>
-                                    </div>
-                                    <input type="hidden" name="support" id="supportInput" value="0">
-                                    <div class="rating-stars" id="supportStars">
-                                        <i class="far fa-star" data-rating="1" data-criteria="support"></i>
-                                        <i class="far fa-star" data-rating="2" data-criteria="support"></i>
-                                        <i class="far fa-star" data-rating="3" data-criteria="support"></i>
-                                        <i class="far fa-star" data-rating="4" data-criteria="support"></i>
-                                        <i class="far fa-star" data-rating="5" data-criteria="support"></i>
-                                    </div>
-                                    <div class="progress-bar-rating mt-2">
-                                        <div class="progress-fill" id="supportProgress" style="width: 0%"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Environment -->
-                                <div class="criteria-item">
-                                    <div class="criteria-label">
-                                        <span>Learning Environment</span>
-                                        <span id="environmentScore">0</span>
-                                    </div>
-                                    <input type="hidden" name="environment" id="environmentInput" value="0">
-                                    <div class="rating-stars" id="environmentStars">
-                                        <i class="far fa-star" data-rating="1" data-criteria="environment"></i>
-                                        <i class="far fa-star" data-rating="2" data-criteria="environment"></i>
-                                        <i class="far fa-star" data-rating="3" data-criteria="environment"></i>
-                                        <i class="far fa-star" data-rating="4" data-criteria="environment"></i>
-                                        <i class="far fa-star" data-rating="5" data-criteria="environment"></i>
-                                    </div>
-                                    <div class="progress-bar-rating mt-2">
-                                        <div class="progress-fill" id="environmentProgress" style="width: 0%"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Overall -->
-                                <div class="criteria-item">
-                                    <div class="criteria-label">
-                                        <span>Overall Experience</span>
-                                        <span id="overallScore">0</span>
-                                    </div>
-                                    <input type="hidden" name="overall" id="overallInput" value="0">
-                                    <div class="rating-stars" id="overallStars">
-                                        <i class="far fa-star" data-rating="1" data-criteria="overall"></i>
-                                        <i class="far fa-star" data-rating="2" data-criteria="overall"></i>
-                                        <i class="far fa-star" data-rating="3" data-criteria="overall"></i>
-                                        <i class="far fa-star" data-rating="4" data-criteria="overall"></i>
-                                        <i class="far fa-star" data-rating="5" data-criteria="overall"></i>
-                                    </div>
-                                    <div class="progress-bar-rating mt-2">
-                                        <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="reviewComment" class="mb-2" style="font-weight: bold;">Your Review:</label>
-                                <textarea name="comment" class="form-control" id="reviewComment" rows="4"
-                                    placeholder="Share your detailed experience with this training provider..."
-                                    required></textarea>
-                            </div>
-
-                            <div class="d-flex justify-content-between">
-                                <a href="index.php" class="btn btn-secondary">
-                                    Cancel
-                                </a>
-                                <button type="submit" name="rate" class="btn btn-primary" <?php echo !$opportunity ? 'disabled' : ''; ?>>
-                                    <i class="fa fa-paper-plane mr-2"></i>Submit Rating
-                                </button>
-                            </div>
-                        </form>
+            <?php
+            $criteria = ['quality' => 'Training quality', 'support' => 'Mentor support', 'environment' => 'Learning environment', 'overall' => 'Overall experience'];
+            foreach ($criteria as $key => $label): ?>
+                <div class="criteria-item">
+                    <div class="criteria-label"><span><?php echo $label; ?></span><span id="<?php echo $key; ?>Score">0</span></div>
+                    <input type="hidden" name="<?php echo $key; ?>" id="<?php echo $key; ?>Input" value="0">
+                    <div class="rating-stars" id="<?php echo $key; ?>Stars">
+                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                            <i class="far fa-star" data-rating="<?php echo $i; ?>" data-criteria="<?php echo $key; ?>"></i>
+                        <?php endfor; ?>
                     </div>
+                    <div class="progress-bar-rating"><div class="progress-fill" id="<?php echo $key; ?>Progress" style="width:0%"></div></div>
                 </div>
+            <?php endforeach; ?>
+
+            <div class="tl-field">
+                <label class="tl-label" for="reviewComment">Your review <span class="tl-req">*</span></label>
+                <textarea class="tl-textarea" name="comment" id="reviewComment" rows="4"
+                          placeholder="Describe your experience with this training entity…" required></textarea>
             </div>
-        </div>
+
+            <div class="tl-flex tl-gap-sm" style="justify-content:flex-end;">
+                <a href="index.php" class="tl-btn tl-btn--ghost tl-btn--sm">Cancel</a>
+                <button type="submit" name="rate" class="tl-btn tl-btn--primary tl-btn--sm" <?php echo !$opportunity ? 'disabled' : ''; ?>>
+                    <i class="fa fa-paper-plane" aria-hidden="true"></i> Submit rating
+                </button>
+            </div>
+        </form>
     </div>
-    <!-- Ratings Content End -->
+</div>
 
-<?php include 'includes/footer.php'; ?>
-
+<?php
+ob_start(); ?>
 <script>
-    let currentRatings = {
-        quality: 0,
-        support: 0,
-        environment: 0,
-        overall: 0
-    };
-
-    document.addEventListener('DOMContentLoaded', function () {
-        initStarRatings();
-    });
+    let currentRatings = { quality: 0, support: 0, environment: 0, overall: 0 };
+    document.addEventListener('DOMContentLoaded', initStarRatings);
 
     function initStarRatings() {
         ['quality', 'support', 'environment', 'overall'].forEach(criteria => {
             const stars = document.querySelectorAll(`#${criteria}Stars .fa-star`);
-
             stars.forEach(star => {
                 star.addEventListener('mouseover', function () {
-                    const rating = parseInt(this.getAttribute('data-rating'));
-                    highlightStars(criteria, rating);
-                    updateScoreUI(criteria, rating);
+                    const r = parseInt(this.getAttribute('data-rating'));
+                    highlightStars(criteria, r); updateScoreUI(criteria, r);
                 });
-
                 star.addEventListener('click', function () {
-                    const rating = parseInt(this.getAttribute('data-rating'));
-                    currentRatings[criteria] = rating;
-                    document.getElementById(`${criteria}Input`).value = rating;
-                    highlightStars(criteria, rating);
-                    updateScoreUI(criteria, rating);
+                    const r = parseInt(this.getAttribute('data-rating'));
+                    currentRatings[criteria] = r;
+                    document.getElementById(`${criteria}Input`).value = r;
+                    highlightStars(criteria, r); updateScoreUI(criteria, r);
                 });
             });
-
             document.getElementById(`${criteria}Stars`).addEventListener('mouseleave', function () {
-                if (currentRatings[criteria] > 0) {
-                    highlightStars(criteria, currentRatings[criteria]);
-                    updateScoreUI(criteria, currentRatings[criteria]);
-                } else {
-                    highlightStars(criteria, 0);
-                    updateScoreUI(criteria, 0);
-                }
+                const v = currentRatings[criteria];
+                highlightStars(criteria, v); updateScoreUI(criteria, v);
             });
         });
     }
-
     function highlightStars(criteria, rating) {
-        const stars = document.querySelectorAll(`#${criteria}Stars .fa-star, #${criteria}Stars .far, #${criteria}Stars .fas`);
-        stars.forEach(star => {
-            const starRating = parseInt(star.getAttribute('data-rating'));
-            if (starRating <= rating) {
-                star.classList.remove('far');
-                star.classList.add('fas');
-            } else {
-                star.classList.remove('fas');
-                star.classList.add('far');
-            }
+        document.querySelectorAll(`#${criteria}Stars .fa-star`).forEach(star => {
+            const sr = parseInt(star.getAttribute('data-rating'));
+            star.classList.toggle('fas', sr <= rating);
+            star.classList.toggle('far', sr > rating);
         });
     }
-
     function updateScoreUI(criteria, rating) {
         document.getElementById(`${criteria}Score`).textContent = rating;
-        const percentage = (rating / 5) * 100;
-        document.getElementById(`${criteria}Progress`).style.width = `${percentage}%`;
+        document.getElementById(`${criteria}Progress`).style.width = `${(rating / 5) * 100}%`;
     }
-
-    document.getElementById('ratingForm').addEventListener('submit', function(e) {
-        if (currentRatings.quality === 0 || currentRatings.support === 0 || currentRatings.environment === 0 || currentRatings.overall === 0) {
+    document.getElementById('ratingForm').addEventListener('submit', function (e) {
+        const r = currentRatings;
+        if (!r.quality || !r.support || !r.environment || !r.overall) {
             e.preventDefault();
-            alert('Please rate all criteria before submitting.');
+            if (window.tlToast) tlToast({ type: 'warning', message: 'Please rate all four criteria before submitting.' });
+            else alert('Please rate all criteria before submitting.');
         }
     });
 </script>
+<?php
+$tl_foot_extra = ob_get_clean();
+include 'includes/footer.php';
