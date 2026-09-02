@@ -41,13 +41,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signin'])) {
                     // Redirect based on role
                     switch ($user['role']) {
                         case 'student':
-                            header("Location: student/profile.php");
+                            header("Location: student/index.php");
                             break;
                         case 'training_supervisor':
-                            header("Location: trainning_supervisor/opportunities.php");
+                            header("Location: trainning_supervisor/index.php");
                             break;
                         case 'academic_supervisor':
-                            header("Location: academic_supervisor/students.php");
+                            header("Location: academic_supervisor/index.php");
                             break;
                         case 'university_admin':
                             $stmt_univ = $pdo->prepare("SELECT id FROM universities WHERE user_id = ?");
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signin'])) {
                             if ($univ) {
                                 $_SESSION['university_id'] = $univ['id'];
                             }
-                            header("Location: university/students.php");
+                            header("Location: university/index.php");
                             break;
                         default:
                             header("Location: index.php");
@@ -79,81 +79,49 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signin'])) {
 include 'includes/header.php';
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Sign In</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Sign In</p>
-            </div>
+<div class="tl-auth">
+    <aside class="tl-auth__aside">
+        <span class="tl-blob tl-blob--accent tl-blob--anim" style="width:360px;height:360px;top:-120px;right:-80px;opacity:.35;"></span>
+        <span class="tl-eyebrow" style="color:var(--tl-accent-light);">Welcome back</span>
+        <h2 class="tl-mt-2">Sign in to keep your training on track</h2>
+        <p class="tl-mt-2">Applications, attendance, supervision visits, reports and evaluations —
+            all in one place for students, supervisors, entities and the university.</p>
+        <div class="tl-mt-4" style="opacity:.9;">
+            <?php include 'includes/network_svg.php'; ?>
         </div>
-    </div>
-    <!-- Header End -->
+    </aside>
 
-    <!-- Login Start -->
-    <div class="container-fluid px-0 py-5">
-        <div class="row justify-content-center bg-image mx-0 mb-5">
-            <div class="col-lg-6 py-5">
-                <div class="bg-white p-5 my-5">
-                    <h1 class="text-center mb-4">Sign In</h1>
+    <div class="tl-auth__panel">
+        <div class="tl-auth__card">
+            <span class="tl-eyebrow">TrainLink</span>
+            <h1 class="tl-mt-2">Sign In</h1>
+            <p class="tl-text-muted tl-mb-3">Enter your credentials to continue.</p>
 
-                    <!-- Error Messages Placeholder -->
-                    <div id="errorMessages">
-                        <?php if ($message): ?>
-                            <div class="alert alert-<?php echo $messageType; ?> alert-dismissible fade show" role="alert">
-                                <?php echo $message; ?>
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                        <?php endif; ?>
-                        <?php if (isset($_SESSION['success_message'])): ?>
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <?php 
-                                    echo $_SESSION['success_message']; 
-                                    unset($_SESSION['success_message']);
-                                ?>
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <form id="signinForm" method="POST" action="signin.php">
-                        <div class="form-row">
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="email" name="email" required type="email"
-                                        class="form-control bg-light border-0" placeholder="Email"
-                                        style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="password" name="password" required type="password"
-                                        class="form-control bg-light border-0" placeholder="Password"
-                                        style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="col-sm-12">
-                                <button type="submit" name="signin" class="btn btn-primary btn-block"
-                                    style="height: 60px">Sign In</button>
-                            </div>
-                        </div>
-                        <p style="text-align: right">New here? <a href="signup.php">Sign Up</a></p><br />
-                        <p style="text-align: right">Forgot Password? <a href="forgot-password.php">Reset Password</a>
-                        </p>
-                    </form>
+            <?php if ($message): ?>
+                <div class="alert alert-<?php echo htmlspecialchars($messageType); ?>" role="alert"><?php echo htmlspecialchars($message); ?></div>
+            <?php endif; ?>
+            <?php if (isset($_SESSION['success_message'])): ?>
+                <div class="alert alert-success" role="alert">
+                    <?php echo htmlspecialchars($_SESSION['success_message']); unset($_SESSION['success_message']); ?>
                 </div>
-            </div>
+            <?php endif; ?>
+
+            <form id="signinForm" method="POST" action="signin.php">
+                <div class="tl-field">
+                    <label class="tl-label" for="email">Email</label>
+                    <input class="tl-input" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+                </div>
+                <div class="tl-field">
+                    <label class="tl-label" for="password">Password</label>
+                    <input class="tl-input" id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your password">
+                </div>
+                <button type="submit" name="signin" class="tl-btn tl-btn--primary tl-btn--block tl-btn--lg tl-mt-1">Sign In</button>
+            </form>
+
+            <p class="tl-mt-3 tl-text-muted">New here? <a class="tl-link" href="signup.php">Register an entity</a></p>
+            <p class="tl-mt-1 tl-text-muted">Forgot your password? <a class="tl-link" href="forgot-password.php">Reset it</a></p>
         </div>
     </div>
-    <!-- Login End -->
+</div>
 
 <?php include 'includes/footer.php'; ?>

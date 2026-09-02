@@ -33,11 +33,18 @@
     });
 
 
-    // Facts counter
-    $('[data-toggle="counter-up"]').counterUp({
-        delay: 10,
-        time: 2000
-    });
+    // Facts counter (guard: plugin may not be present on every page)
+    if ($.fn.counterUp) {
+        $('[data-toggle="counter-up"]').counterUp({
+            delay: 10,
+            time: 2000
+        });
+    }
+
+    // Everything below needs Owl Carousel; skip cleanly if it isn't loaded.
+    if (!$.fn.owlCarousel) {
+        return;
+    }
 
 
     // Courses carousel

@@ -35,88 +35,39 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit_email'])) {
 include 'includes/header.php';
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Forgot Password</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Forgot Password</p>
-            </div>
+<div class="tl-auth">
+    <aside class="tl-auth__aside">
+        <span class="tl-blob tl-blob--accent tl-blob--anim" style="width:340px;height:340px;top:-100px;right:-70px;opacity:.35;"></span>
+        <span class="tl-eyebrow" style="color:var(--tl-accent-light);">Account recovery</span>
+        <h2 class="tl-mt-2">Let’s get you back in</h2>
+        <p class="tl-mt-2">Enter the email linked to your TrainLink account and we’ll take you through resetting
+            your password.</p>
+    </aside>
+
+    <div class="tl-auth__panel">
+        <div class="tl-auth__card">
+            <span class="tl-eyebrow">TrainLink</span>
+            <h1 class="tl-mt-2">Forgot Password</h1>
+            <p class="tl-text-muted tl-mb-3">We’ll look up your account by email.</p>
+
+            <?php if ($message): ?>
+                <div class="alert alert-<?php echo htmlspecialchars($messageType); ?>" role="alert"><?php echo htmlspecialchars($message); ?></div>
+            <?php endif; ?>
+
+            <form id="forgotPasswordForm" method="POST" action="forgot-password.php">
+                <div class="tl-field">
+                    <label class="tl-label" for="email">Email</label>
+                    <input class="tl-input" id="email" name="email" type="email" required autocomplete="email"
+                           value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>"
+                           placeholder="you@example.com">
+                </div>
+                <button type="submit" name="submit_email" class="tl-btn tl-btn--primary tl-btn--block tl-btn--lg">Continue</button>
+            </form>
+
+            <p class="tl-mt-3 tl-text-muted">Remembered it? <a class="tl-link" href="signin.php">Sign in</a></p>
+            <p class="tl-mt-1 tl-text-muted">New here? <a class="tl-link" href="signup.php">Register an entity</a></p>
         </div>
     </div>
-    <!-- Header End -->
-
-    <div class="container-fluid px-0 py-5">
-        <div class="row mx-0 justify-content-center pt-5">
-            <div class="col-lg-6">
-                <div class="section-title text-center position-relative mb-4">
-                    <h6 class="d-inline-block position-relative text-secondary text-uppercase pb-2">Forgot Password</h6>
-                    <h1 class="display-4">Enter Your Email</h1>
-                </div>
-            </div>
-        </div>
-        <div class="row justify-content-center bg-image mx-0 mb-5">
-            <div class="col-lg-6 py-5">
-                <div class="bg-white p-5 my-5">
-
-                    <!-- Message Container -->
-                    <div id="messageContainer">
-                        <?php if ($message): ?>
-                            <div class="alert alert-<?php echo $messageType; ?> alert-dismissible fade show" role="alert">
-                                <?php echo $message; ?>
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <form id="forgotPasswordForm" method="POST" action="forgot-password.php">
-                        <div class="form-row">
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="email" name="email" required type="email"
-                                        class="form-control bg-light border-0" placeholder="Your Email"
-                                        style="padding: 30px 20px;" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="col-sm-12">
-                                <button type="submit" name="submit_email" class="btn btn-primary btn-block"
-                                    style="height: 60px;">Submit</button>
-                            </div>
-                        </div>
-                    </form>
-                    <p style="text-align:left; margin-top: 15px;">New here? <a href="signup.php">Sign Up</a></p>
-                    <p style="text-align:left; margin-top: 5px;">Remember your password? <a href="signin.php">Sign
-                            In</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Add real-time email validation
-        document.addEventListener('DOMContentLoaded', function () {
-            const emailInput = document.getElementById('email');
-
-            emailInput.addEventListener('blur', function () {
-                if (this.value && !validateEmail(this.value)) {
-                    this.style.borderColor = '#dc3545';
-                } else {
-                    this.style.borderColor = '';
-                }
-            });
-
-            emailInput.addEventListener('input', function () {
-                // Reset border color when user starts typing
-                this.style.borderColor = '';
-            });
-        });
-    </script>
+</div>
 
 <?php include 'includes/footer.php'; ?>

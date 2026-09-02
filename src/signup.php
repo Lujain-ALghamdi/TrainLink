@@ -50,11 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signup'])) {
                     if (!is_dir($upload_dir)) {
                         mkdir($upload_dir, 0777, true);
                     }
-                    
+
                     $file_ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
                     $new_filename = 'logo_' . $user_id . '_' . time() . '.' . $file_ext;
                     $target_path = $upload_dir . $new_filename;
-                    
+
                     if (move_uploaded_file($_FILES['image']['tmp_name'], $target_path)) {
                         $logo_path = $new_filename;
                     }
@@ -80,98 +80,69 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signup'])) {
 include 'includes/header.php';
 ?>
 
+<div class="tl-auth">
+    <aside class="tl-auth__aside">
+        <span class="tl-blob tl-blob--accent tl-blob--anim" style="width:360px;height:360px;bottom:-120px;left:-80px;opacity:.35;"></span>
+        <span class="tl-eyebrow" style="color:var(--tl-accent-light);">For training entities</span>
+        <h2 class="tl-mt-2">Publish opportunities and host university trainees</h2>
+        <p class="tl-mt-2">Register your organisation to post training opportunities, review student applications
+            and submit evaluations the university receives directly.</p>
+        <ul class="tl-mt-4" style="list-style:none;padding:0;display:grid;gap:.9rem;color:var(--tl-on-primary);">
+            <li><i class="fa fa-check-circle" aria-hidden="true"></i>&nbsp; Reach pre-screened students</li>
+            <li><i class="fa fa-check-circle" aria-hidden="true"></i>&nbsp; Structured applications &amp; evaluations</li>
+            <li><i class="fa fa-check-circle" aria-hidden="true"></i>&nbsp; Direct line to academic supervisors</li>
+        </ul>
+    </aside>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Sign Up</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Sign Up</p>
-            </div>
-        </div>
-    </div>
-    <!-- Header End -->
+    <div class="tl-auth__panel">
+        <div class="tl-auth__card">
+            <span class="tl-eyebrow">TrainLink</span>
+            <h1 class="tl-mt-2">Create an Entity Account</h1>
+            <p class="tl-text-muted tl-mb-3">New accounts are activated after review by the training unit.</p>
 
-    <!-- Signup Start -->
-    <div class="container-fluid px-0 py-5">
-        <div class="row justify-content-center bg-image mx-0 mb-5">
-            <div class="col-lg-6 py-5">
-                <div class="bg-white p-5 my-5">
-                    <h1 class="text-center mb-4">Create Account</h1>
+            <?php if ($message): ?>
+                <div class="alert alert-<?php echo htmlspecialchars($messageType); ?>" role="alert"><?php echo htmlspecialchars($message); ?></div>
+            <?php endif; ?>
 
-                    <!-- Messages Container -->
-                    <div id="messageContainer">
-                        <?php if ($message): ?>
-                            <div class="alert alert-<?php echo $messageType; ?> alert-dismissible fade show" role="alert">
-                                <?php echo $message; ?>
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <form id="signupForm" method="POST" action="signup.php" enctype="multipart/form-data">
-                        <div class="form-row">
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="name" name="name" required type="text"
-                                        class="form-control bg-light border-0" placeholder="Full Name"
-                                        style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="email" name="email" required type="email"
-                                         class="form-control bg-light border-0" placeholder="Email Address (@outlook.com)"
-                                         style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="location" name="location" required type="text"
-                                        class="form-control bg-light border-0"
-                                        placeholder="Company/Organization Location" style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="password" name="password" required type="password"
-                                         class="form-control bg-light border-0"
-                                         placeholder="Password (8+ chars, Upper, Lower, Special)" style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="phone" name="phone" required type="tel"
-                                         class="form-control bg-light border-0" placeholder="Phone Number (10 digits, 05...)"
-                                         style="padding: 30px 20px;">
-                                </div>
-                            </div>
-                            <div class="col-sm-12">
-                                <div class="form-group">
-                                    <input id="image" name="image" type="file" accept="image/*"
-                                        class="form-control bg-light border-0" style="padding: 30px 20px;">
-                                    <small class="form-text text-muted">Upload company/organization logo
-                                        (optional)</small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="col-sm-12">
-                                <button type="submit" name="signup" class="btn btn-primary btn-block"
-                                    style="height: 60px">Create Account</button>
-                            </div>
-                        </div>
-                        <p style="text-align: right">Already have an account? <a href="signin.php">Sign In</a></p>
-                    </form>
+            <form id="signupForm" method="POST" action="signup.php" enctype="multipart/form-data">
+                <div class="tl-field">
+                    <label class="tl-label" for="name">Full name / contact <span class="tl-req">*</span></label>
+                    <input class="tl-input" id="name" name="name" type="text" required>
                 </div>
-            </div>
+                <div class="tl-field">
+                    <label class="tl-label" for="email">Email <span class="tl-req">*</span></label>
+                    <input class="tl-input" id="email" name="email" type="email" required placeholder="name@outlook.com">
+                    <span class="tl-help">Must end with <strong>@outlook.com</strong>.</span>
+                </div>
+                <div class="tl-field">
+                    <label class="tl-label" for="location">Organisation location <span class="tl-opt">(optional)</span></label>
+                    <input class="tl-input" id="location" name="location" type="text" placeholder="City">
+                </div>
+                <div class="tl-field">
+                    <label class="tl-label" for="password">Password <span class="tl-req">*</span></label>
+                    <input class="tl-input" id="password" name="password" type="password" required autocomplete="new-password">
+                    <span class="tl-help">8+ characters, with an uppercase, a lowercase and a special character.</span>
+                </div>
+                <div class="tl-field">
+                    <label class="tl-label" for="phone">Phone <span class="tl-req">*</span></label>
+                    <input class="tl-input" id="phone" name="phone" type="tel" required placeholder="05XXXXXXXX">
+                    <span class="tl-help">10 digits, starting with 05.</span>
+                </div>
+                <div class="tl-field">
+                    <label class="tl-label" for="image">Organisation logo <span class="tl-opt">(optional)</span></label>
+                    <label class="tl-file" for="image">
+                        <i class="fa fa-cloud-upload-alt" aria-hidden="true" style="color:var(--tl-accent-dark);font-size:1.3rem;"></i>
+                        <span class="tl-text-muted">Click to choose an image file</span>
+                        <input id="image" name="image" type="file" accept="image/*"
+                               onchange="this.parentNode.querySelector('span').textContent = this.files[0] ? this.files[0].name : 'Click to choose an image file';">
+                    </label>
+                </div>
+                <button type="submit" name="signup" class="tl-btn tl-btn--primary tl-btn--block tl-btn--lg tl-mt-1">Create Account</button>
+            </form>
+
+            <p class="tl-mt-3 tl-text-muted">Already registered? <a class="tl-link" href="signin.php">Sign in</a></p>
         </div>
     </div>
-    <!-- Signup End -->
+</div>
 
 <?php include 'includes/footer.php'; ?>

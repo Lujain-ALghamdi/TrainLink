@@ -3,89 +3,103 @@ session_start();
 include 'database/db.php';
 
 try {
-    $stmt = $pdo->query("SELECT ts.* FROM training_supervisors ts 
-                        JOIN users u ON ts.user_id = u.id 
-                        WHERE ts.company_status = 'approved' AND u.status = 1");
+    $stmt = $pdo->query("
+        SELECT ts.*,
+               (SELECT COUNT(*) FROM opportunities o
+                  WHERE o.training_supervisor_id = ts.user_id AND o.status = 'open') AS open_count
+        FROM training_supervisors ts
+        JOIN users u ON ts.user_id = u.id
+        WHERE ts.company_status = 'approved' AND u.status = 1
+        ORDER BY ts.company_name ASC
+    ");
     $companies = $stmt->fetchAll();
-}
-catch (Exception $e) {
+} catch (Exception $e) {
     $companies = [];
     $error = $e->getMessage();
 }
 
 include 'includes/header.php';
+
+if (!function_exists('tl_logo_src')) {
+    function tl_logo_src($logo, $prefix = '') {
+        if (!empty($logo)) return $prefix . 'uploads/logos/' . rawurlencode($logo);
+        return $prefix . 'img/logo-placeholder.svg';
+    }
+}
 ?>
 
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;"
-        dir="rtl">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Companies</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Government & Private Companies</p>
-            </div>
-            <div class="mx-auto mb-5" style="width: 100%; max-width: 600px;">
-                <form method="GET" action="opportunities.php">
-                    <div class="input-group">
-                        <input type="text" name="query" required class="form-control border-light"
-                            style="padding: 30px 25px;" placeholder="Search for any training opportunities">
-                        <div class="input-group-append">
-                            <button type="submit" class="btn btn-secondary px-4 px-lg-5">Search</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
+<section class="tl-pagehead">
+    <span class="tl-blob tl-blob--accent tl-blob--anim" style="width:420px;height:420px;top:-200px;right:-120px;opacity:.3;"></span>
+    <div class="tl-container">
+        <h1>Training Entities</h1>
+        <p class="tl-pagehead__crumb"><a href="index.php">Home</a> <i class="fa fa-angle-right" aria-hidden="true"></i> Training Entities</p>
+        <p style="max-width:560px;margin-top:1rem;color:var(--tl-on-primary);">
+            Approved organisations hosting cooperative-training placements under university supervision.
+        </p>
     </div>
-    <!-- Header End -->
+</section>
 
-    <!-- Team Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
-            <div class="section-title text-center position-relative mb-5">
-                <h1 class="d-inline-block position-relative text-secondary text-uppercase pb-2">Companies</h1>
+<section class="tl-section tl-bg-mesh">
+    <div class="tl-container">
+        <form class="tl-hero__search" method="get" action="opportunities.php" role="search" style="margin:0 auto 3rem;">
+            <div class="tl-input-group">
+                <input type="text" name="query" class="tl-input" required
+                       placeholder="Search opportunities by entity or field…" aria-label="Search opportunities">
+                <button type="submit" class="tl-btn tl-btn--primary"><i class="fa fa-search" aria-hidden="true"></i></button>
             </div>
-            <div class="row">
+        </form>
 
-                <?php if (empty($companies)): ?>
-                    <div class="col-12 text-center">
-                        <p>No companies found at the moment.</p>
-                    </div>
-                <?php
-else: ?>
-                    <?php foreach ($companies as $company): ?>
-                        <div class="col-lg-3 col-md-4 col-sm-6 pb-4">
-                            <div class="team-item">
-                                <a href="opportunities.php?query=<?php echo urlencode($company['company_name']); ?>">
-                                     <?php if ($company['logo_path']): ?>
-                                        <img class="img-fluid w-100" src="uploads/logos/<?php echo htmlspecialchars($company['logo_path']); ?>" alt="<?php echo htmlspecialchars($company['company_name']); ?>" style="height: 200px; object-fit: cover;">
-                                    <?php
-        else: ?>
-                                        <img class="img-fluid w-100" src="img/entity1.jpg" alt="Default Logo" style="height: 200px; object-fit: cover;">
-                                    <?php
-        endif; ?>
- 
-                                    <div class="bg-light text-center p-4">
-                                        <h5 class="mb-3"><?php echo htmlspecialchars($company['company_name']); ?></h5>
-                                        <p class="mb-2"><?php echo htmlspecialchars($company['location']); ?></p>
-                                        <?php if ($company['website']): ?>
-                                            <p class="mb-0"><small><a href="<?php echo htmlspecialchars($company['website']); ?>" target="_blank">Visit Website</a></small></p>
-                                        <?php
-        endif; ?>
-                                    </div>
-                                </a>
+        <?php if (!empty($error)): ?>
+            <div class="tl-empty">
+                <h3>We couldn’t load training entities</h3>
+                <p>Please refresh the page in a moment. If the problem continues, contact support.</p>
+                <a href="companies.php" class="tl-btn tl-btn--outline">Retry</a>
+            </div>
+        <?php elseif (empty($companies)): ?>
+            <div class="tl-empty">
+                <svg class="tl-empty__art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M30 92V40l30-16 30 16v52"/><path d="M20 92h80"/><path d="M48 92V70h24v22"/>
+                </svg>
+                <h3>No training entities listed yet</h3>
+                <p>Approved organisations will appear here once the university training unit activates them.</p>
+                <a href="signup.php" class="tl-btn tl-btn--primary">Register an Entity</a>
+            </div>
+        <?php else: ?>
+            <div class="tl-grid tl-grid--3">
+                <?php foreach ($companies as $c): ?>
+                    <a class="tl-company" data-tl-reveal
+                       href="opportunities.php?query=<?php echo urlencode($c['company_name']); ?>">
+                        <div class="tl-flex tl-items-center tl-gap">
+                            <img class="tl-company__logo" src="<?php echo tl_logo_src($c['logo_path']); ?>"
+                                 alt="<?php echo htmlspecialchars($c['company_name']); ?> logo"
+                                 onerror="this.src='img/logo-placeholder.svg'">
+                            <div>
+                                <h3 class="tl-company__name"><?php echo htmlspecialchars($c['company_name']); ?></h3>
+                                <?php if (!empty($c['department'])): ?>
+                                    <span class="tl-badge tl-badge--accent"><?php echo htmlspecialchars($c['department']); ?></span>
+                                <?php endif; ?>
                             </div>
                         </div>
-                    <?php
-    endforeach; ?>
-                <?php
-endif; ?>
-
+                        <div class="tl-company__meta">
+                            <?php if (!empty($c['location'])): ?>
+                                <span><i class="fa fa-map-marker-alt" aria-hidden="true"></i><?php echo htmlspecialchars($c['location']); ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($c['website'])): ?>
+                                <span><i class="fa fa-globe" aria-hidden="true"></i>Website</span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="tl-company__foot">
+                            <span class="tl-badge">
+                                <?php echo (int) $c['open_count']; ?>
+                                open opportunit<?php echo ((int) $c['open_count'] === 1 ? 'y' : 'ies'); ?>
+                            </span>
+                            <span class="tl-company__cta">View <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
             </div>
-        </div>
+        <?php endif; ?>
     </div>
-    <!-- Team End -->
+</section>
 
 <?php include 'includes/footer.php'; ?>

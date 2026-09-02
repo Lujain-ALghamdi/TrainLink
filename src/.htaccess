@@ -1,0 +1,18 @@
+# TrainLink — minimal, shared-hosting friendly. Only error pages + charset.
+# If your site lives in a SUBFOLDER, change the paths below to include it,
+# e.g. ErrorDocument 404 /trainlink/404.php
+# To disable: delete this file.
+
+ErrorDocument 404 /404.php
+ErrorDocument 403 /403.php
+
+AddDefaultCharset UTF-8
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css            "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml       "access plus 30 days"
+  ExpiresByType image/png           "access plus 30 days"
+  ExpiresByType image/jpeg          "access plus 30 days"
+</IfModule>

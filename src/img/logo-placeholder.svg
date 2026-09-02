@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Training entity">
+  <rect width="120" height="120" rx="24" fill="#eef4f8"/>
+  <g fill="none" stroke="#1C4A64" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M30 86V44l30-18 30 18v42"/>
+    <path d="M22 86h76"/>
+    <path d="M48 86V64h24v22"/>
+  </g>
+  <circle cx="60" cy="42" r="5" fill="#60A7D3"/>
+</svg>
