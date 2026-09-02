@@ -56,7 +56,7 @@ $training_supervisors = $stmt->fetchAll();
 
 // Fetch scheduled visits
 $stmt = $pdo->prepare("
-    SELECT v.id, v.scheduled_date, v.status, v.notes, v.training_supervisor_id, 
+    SELECT v.id, v.scheduled_date, v.status, v.notes, v.training_supervisor_id,
            ts.company_name, u.full_name as ts_name
     FROM visits v
     JOIN training_supervisors ts ON v.training_supervisor_id = ts.user_id
@@ -87,385 +87,177 @@ foreach ($visits as $v) {
     ];
 }
 $pending = $total - $completed;
+
+$tl_title  = 'Supervision Visits';
+$tl_active = 'visits';
+$tl_head_extra = '<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">';
+$tl_actions = '<button class="tl-btn tl-btn--primary tl-btn--sm" data-toggle="modal" data-target="#visitModal" onclick="openAddModal()"><i class="fa fa-plus" aria-hidden="true"></i> Schedule visit</button>';
+include 'includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="utf-8">
-    <title>TrainLink - Schedule Visits</title>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    
-    <link href="../img/favicon.ico" rel="icon">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
-    <link href="../css/owl.carousel.min.css" rel="stylesheet">
-    <link href="../css/style.css" rel="stylesheet">
-    <style>
-        body, * {
-            direction: ltr !important;
-            text-align: left !important;
-        }
+<style>
+    .calendar-container { background: var(--tl-surface); border: 1px solid var(--tl-border); border-radius: var(--tl-r); padding: 1.35rem; box-shadow: var(--tl-shadow-sm); margin-bottom: 1.5rem; }
+    .visit-card { background: var(--tl-surface-2); border-left: 4px solid var(--tl-primary); border-radius: var(--tl-r-xs); padding: 1rem 1.1rem; margin-bottom: .9rem; }
+    .visit-upcoming { border-left-color: var(--tl-success); }
+    .visit-completed { border-left-color: var(--tl-muted); }
+    .visit-cancelled { border-left-color: var(--tl-danger); }
+    .status-badge { padding: .3rem .7rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+    .status-upcoming { background: var(--tl-success-bg); color: #167a50; }
+    .status-completed { background: var(--tl-surface-2); color: var(--tl-muted); }
+    .status-cancelled { background: var(--tl-danger-bg); color: #a3313b; }
+    .fc-event { cursor: pointer; } .fc-toolbar-title { font-size: 1.15rem !important; }
+    .fc .fc-button-primary { background: var(--tl-primary); border-color: var(--tl-primary); }
+    .visit-actions { margin-top: .8rem; border-top: 1px solid var(--tl-border); padding-top: .8rem; }
+</style>
 
-        .calendar-container {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
-            margin-bottom: 30px;
-        }
+<div class="tl-dash-head" data-tl-reveal>
+    <div>
+        <div class="tl-dash-head__crumb">Academic Supervisor</div>
+        <h1>Supervision Visits</h1>
+        <p>Plan and track your visits to training entities.</p>
+    </div>
+    <div class="tl-dash-head__actions"><?php echo $tl_actions; ?></div>
+</div>
 
-        .visit-card {
-            background: #f8f9fa;
-            border-left: 4px solid #1D4231;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            position: relative;
-        }
+<div class="tl-metric-row">
+    <div class="tl-metric" data-tl-reveal><div class="tl-metric__value"><?php echo $total; ?></div><div class="tl-metric__label">Total scheduled</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="1"><div class="tl-metric__value"><?php echo $completed; ?></div><div class="tl-metric__label">Completed</div></div>
+    <div class="tl-metric" data-tl-reveal data-tl-delay="2"><div class="tl-metric__value"><?php echo $pending; ?></div><div class="tl-metric__label">Upcoming</div></div>
+</div>
 
-        .visit-upcoming {
-            border-left-color: #28a745;
-        }
+<div class="row">
+    <div class="col-lg-8">
+        <div class="calendar-container"><div id="calendar"></div></div>
+        <div class="calendar-container">
+            <h4 class="mb-3" style="font-size:1.05rem;"><i class="fa fa-calendar-alt mr-2 text-primary"></i>My scheduled visits</h4>
+            <div id="scheduledVisitsList"></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="calendar-container">
+            <h4 class="mb-3" style="font-size:1.05rem;"><i class="fa fa-info-circle mr-2 text-primary"></i>Guidance</h4>
+            <ul class="pl-3 mb-0" style="line-height:1.9;color:var(--tl-muted);">
+                <li>Confirm the entity supervisor’s availability before scheduling.</li>
+                <li>Click a calendar event to edit or delete it.</li>
+                <li>Follow up with the student right after the visit.</li>
+            </ul>
+        </div>
+    </div>
+</div>
 
-        .visit-completed {
-            border-left-color: #6c757d;
-        }
-        
-        .visit-cancelled {
-            border-left-color: #dc3545;
-        }
-
-        .status-badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .status-upcoming { background: #d4edda; color: #155724; }
-        .status-completed { background: #e2e3e5; color: #383d41; }
-        .status-cancelled { background: #f8d7da; color: #721c24; }
-
-        .fc-event { cursor: pointer; }
-        .fc-toolbar-title { font-size: 1.5rem !important; }
-
-        .visit-actions {
-            margin-top: 10px;
-            border-top: 1px solid #ddd;
-            padding-top: 10px;
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- Navbar Start -->
-    <div class="container-fluid p-0">
-        <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0 px-lg-5">
-            <a href="../index.php" class="navbar-brand ml-lg-3">
-                <h1 class="m-0 text-uppercase" style="font-family: cairo;color: #1D4231">TrainLink</h1>
-            </a>
-            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-between px-lg-3" id="navbarCollapse">
-                <div class="navbar-nav mx-auto py-0">
-                    <a href="visits.php" style="font-family: cairo" class="nav-item nav-link active">Schedule Visits</a>
-                    <a href="students.php" style="font-family: cairo" class="nav-item nav-link">Monitor Students</a>
-                </div>
-                <form action="../logout.php" method="post" onsubmit="return confirmLogout()">
-                    <button type="submit" class="btn btn-primary py-2 px-4 d-none d-lg-block" style="font-family: cairo">Logout</button>
+<!-- Unified Visit Modal Add/Edit -->
+<div class="modal fade" id="visitModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="visitModalLabel">Schedule new visit</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="visits.php" id="visitForm">
+                    <input type="hidden" name="action" id="visitAction" value="add">
+                    <input type="hidden" name="visit_id" id="visitIdInput" value="">
+                    <div class="form-group">
+                        <label>Training entity &amp; supervisor</label>
+                        <select class="form-control" name="training_supervisor_id" id="tsSelect" required>
+                            <option value="" disabled selected>Select entity / supervisor</option>
+                            <?php foreach ($training_supervisors as $ts): ?>
+                                <option value="<?php echo $ts['user_id']; ?>"><?php echo htmlspecialchars($ts['company_name'] . ' (' . $ts['full_name'] . ')'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Date</label>
+                        <input type="date" name="date" id="visitDate" class="form-control" required min="<?php echo date('Y-m-d'); ?>"></div>
+                    <div class="form-group"><label>Time</label>
+                        <input type="time" name="time" id="visitTime" class="form-control" required></div>
+                    <div class="form-group"><label>Notes</label>
+                        <textarea name="notes" id="visitNotes" class="form-control" rows="3"></textarea></div>
+                    <button type="submit" class="btn btn-primary" id="saveVisitBtn">Save visit</button>
+                </form>
+                <form id="deleteForm" method="POST" action="visits.php" style="display:none;">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="visit_id" id="deleteVisitId">
                 </form>
             </div>
-        </nav>
-    </div>
-    <!-- Navbar End -->
-
-    <!-- Header Start -->
-    <div class="jumbotron jumbotron-fluid page-header position-relative overlay-bottom" style="margin-bottom: 90px;" dir="ltr">
-        <div class="container text-center py-5">
-            <h1 class="text-white display-1">Schedule Visits</h1>
-            <div class="d-inline-flex text-white mb-5">
-                <p class="m-0 text-uppercase"><a class="text-white" href="../index.php">Home</a></p>
-                <i class="fa fa-angle-double-right pt-1 px-3"></i>
-                <p class="m-0 text-uppercase">Schedule Visits</p>
-            </div>
         </div>
     </div>
-    <!-- Header End -->
+</div>
 
-    <!-- Visits Content Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
-            <div class="row mb-4">
-                <div class="col-lg-12">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h2 class="mb-1">Schedule & Manage Visits</h2>
-                            <p class="text-muted">Plan and track your visits to training companies</p>
-                        </div>
-                        <button class="btn btn-primary" data-toggle="modal" data-target="#visitModal" onclick="openAddModal()">
-                            <i class="fa fa-plus mr-2"></i>Schedule New Visit
-                        </button>
-                    </div>
-                </div>
-            </div>
+<?php
+ob_start(); ?>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script>
+    const visits = <?php echo json_encode($visitsData); ?>;
+    let calendar;
 
-            <div class="row">
-                <!-- Left Column - Calendar & List -->
-                <div class="col-lg-8">
-                    <div class="calendar-container">
-                        <div id="calendar"></div>
-                    </div>
-
-                    <div class="calendar-container">
-                        <h4 class="mb-4"><i class="fa fa-calendar-alt mr-2 text-primary"></i>My Scheduled Visits</h4>
-                        <div id="scheduledVisitsList">
-                            <!-- JS driven UI here -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column - Stats & Guidance -->
-                <div class="col-lg-4">
-                    <div class="calendar-container bg-primary text-white">
-                        <h4 class="text-white mb-3">Visit Overview</h4>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Total Scheduled:</span>
-                            <span class="font-weight-bold"><?php echo $total; ?></span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Completed:</span>
-                            <span class="font-weight-bold"><?php echo $completed; ?></span>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span>Pending:</span>
-                            <span class="font-weight-bold"><?php echo $pending; ?></span>
-                        </div>
-                    </div>
-
-                    <div class="calendar-container">
-                        <h4 class="mb-3"><i class="fa fa-info-circle mr-2 text-primary"></i>Visit Instructions</h4>
-                        <ul class="pl-3 mb-0">
-                            <li class="mb-2">Ensure company supervisor availability before scheduling.</li>
-                            <li class="mb-2">Click on an event in the calendar to quickly update the visit details or delete it.</li>
-                            <li class="mb-2">Follow up with students about their progress directly after concluding the visit.</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Visits Content End -->
-
-    <!-- Unified Visit Modal Add/Edit -->
-    <div class="modal fade" id="visitModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="visitModalLabel">Schedule New Visit</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <form method="POST" action="visits.php" id="visitForm">
-                        <input type="hidden" name="action" id="visitAction" value="add">
-                        <input type="hidden" name="visit_id" id="visitIdInput" value="">
-                        
-                        <div class="form-group">
-                            <label>Training Supervisor & Company</label>
-                            <select class="form-control" name="training_supervisor_id" id="tsSelect" required>
-                                <option value="" disabled selected>Select Company / Supervisor</option>
-                                <?php foreach ($training_supervisors as $ts): ?>
-                                    <option value="<?php echo $ts['user_id']; ?>">
-                                        <?php echo htmlspecialchars($ts['company_name'] . ' (' . $ts['full_name'] . ')'); ?>
-                                    </option>
-                                <?php
-endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Date</label>
-                            <input type="date" name="date" id="visitDate" class="form-control" required min="<?php echo date('Y-m-d'); ?>">
-                        </div>
-                        <div class="form-group">
-                            <label>Time</label>
-                            <input type="time" name="time" id="visitTime" class="form-control" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Notes</label>
-                            <textarea name="notes" id="visitNotes" class="form-control" rows="3"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary" id="saveVisitBtn">Save Visit</button>
-                    </form>
-                    
-                    <!-- Separate Delete Form hidden. Useful to submit via JS -->
-                    <form id="deleteForm" method="POST" action="visits.php" style="display:none;">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="visit_id" id="deleteVisitId">
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer Start -->
-    <div class="container-fluid text-white-50 border-top py-4" style="border-color: rgba(256, 256, 256, .1) !important;background-color: #1C4A64">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
-                    <p class="m-0">All rights reserved &copy; <a class="text-white" href="#">TrainLink</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Footer End -->
-
-    <!-- Back to Top -->
-    <a href="#" class="btn btn-lg btn-primary rounded-0 btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
-
-    <!-- JavaScript Libraries -->
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
-    <script src="../js/easing.min.js"></script>
-    <script src="../js/waypoints.min.js"></script>
-    <script src="../js/counterup.min.js"></script>
-    <script src="../js/owl.carousel.min.js"></script>
-    <script src="../js/main.js"></script>
-    
-    <script>
-        const visits = <?php echo json_encode($visitsData); ?>;
-        
-        function confirmLogout() {
-            return confirm("Are you sure you want to logout?");
-        }
-
-        let calendar;
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const calendarEl = document.getElementById('calendar');
-            calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
-                },
-                events: getCalendarEvents(),
-                eventClick: function (info) {
-                    openEditModal(info.event.id);
-                },
-                height: 500
-            });
-            calendar.render();
-            renderVisitsList();
+    document.addEventListener('DOMContentLoaded', function () {
+        const calendarEl = document.getElementById('calendar');
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+            events: getCalendarEvents(),
+            eventClick: function (info) { openEditModal(info.event.id); },
+            height: 500
         });
+        calendar.render();
+        renderVisitsList();
+    });
 
-        function getCalendarEvents() {
-            return visits.map(v => {
-                let color = '#28a745'; // upcoming
-                if(v.status === 'completed') color = '#6c757d';
-                else if(v.status === 'cancelled') color = '#dc3545';
-                
-                return {
-                    id: v.id.toString(),
-                    title: v.company,
-                    start: v.date + 'T' + v.time,
-                    backgroundColor: color,
-                    borderColor: color
-                };
-            });
-        }
-
-        function renderVisitsList() {
-            const listContainer = document.getElementById('scheduledVisitsList');
-            listContainer.innerHTML = '';
-            
-            if(visits.length === 0){
-                listContainer.innerHTML = '<p class="text-center text-muted">No scheduled visits.</p>';
-                return;
-            }
-
-            visits.forEach(visit => {
-                const visitDate = new Date(visit.date); // Need to parse properly due to local timezone
-                const dateParts = visit.date.split('-');
-                const properlyFormattedDate = new Date(dateParts[0], dateParts[1]-1, dateParts[2]);
-                
-                const formattedDate = properlyFormattedDate.toLocaleDateString('en-US', {
-                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                });
-
-                let timeDisplay = visit.time;
-                const hh = parseInt(visit.time.split(':')[0]);
-                const mm = visit.time.split(':')[1];
-                const ampm = hh >= 12 ? 'PM' : 'AM';
-                const h12 = hh % 12 || 12;
-                timeDisplay = `${h12}:${mm} ${ampm}`;
-
-                const cardHtml = `
-                    <div class="visit-card visit-${visit.status}">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h6 class="mb-0">${visit.company}</h6>
-                            <span class="status-badge status-${visit.status}">
-                                ${visit.status.charAt(0).toUpperCase() + visit.status.slice(1)}
-                            </span>
-                        </div>
-                        <p class="mb-1"><i class="fa fa-calendar-alt mr-2 text-primary"></i>${formattedDate}</p>
-                        <p class="mb-1"><i class="fa fa-clock mr-2 text-primary"></i>${timeDisplay}</p>
-                        ${visit.notes ? `<p class="mb-2 text-muted small"><i class="fa fa-sticky-note mr-2"></i>${visit.notes}</p>` : ''}
-                        
-                        <div class="visit-actions">
-                            <button class="btn btn-sm btn-outline-info mr-2" onclick="openEditModal(${visit.id})">
-                                <i class="fa fa-edit"></i> Edit
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="deleteVisit(${visit.id})">
-                                <i class="fa fa-trash"></i> Delete
-                            </button>
-                        </div>
+    function getCalendarEvents() {
+        return visits.map(v => {
+            let color = '#1f9d69';
+            if (v.status === 'completed') color = '#647885';
+            else if (v.status === 'cancelled') color = '#d64550';
+            return { id: v.id.toString(), title: v.company, start: v.date + 'T' + v.time, backgroundColor: color, borderColor: color };
+        });
+    }
+    function renderVisitsList() {
+        const c = document.getElementById('scheduledVisitsList');
+        c.innerHTML = '';
+        if (!visits.length) { c.innerHTML = '<p class="text-center text-muted">No scheduled visits.</p>'; return; }
+        visits.forEach(visit => {
+            const dp = visit.date.split('-');
+            const d = new Date(dp[0], dp[1] - 1, dp[2]);
+            const fd = d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const hh = parseInt(visit.time.split(':')[0]); const mm = visit.time.split(':')[1];
+            const t12 = `${hh % 12 || 12}:${mm} ${hh >= 12 ? 'PM' : 'AM'}`;
+            c.insertAdjacentHTML('beforeend', `
+                <div class="visit-card visit-${visit.status}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="mb-0">${visit.company}</h6>
+                        <span class="status-badge status-${visit.status}">${visit.status.charAt(0).toUpperCase() + visit.status.slice(1)}</span>
                     </div>
-                `;
-                listContainer.insertAdjacentHTML('beforeend', cardHtml);
-            });
+                    <p class="mb-1"><i class="fa fa-calendar-alt mr-2 text-primary"></i>${fd}</p>
+                    <p class="mb-1"><i class="fa fa-clock mr-2 text-primary"></i>${t12}</p>
+                    ${visit.notes ? `<p class="mb-2 text-muted small"><i class="fa fa-sticky-note mr-2"></i>${visit.notes}</p>` : ''}
+                    <div class="visit-actions">
+                        <button class="btn btn-sm btn-outline-info mr-2" onclick="openEditModal(${visit.id})"><i class="fa fa-edit"></i> Edit</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteVisit(${visit.id})"><i class="fa fa-trash"></i> Delete</button>
+                    </div>
+                </div>`);
+        });
+    }
+    function openAddModal() {
+        $('#visitForm')[0].reset();
+        $('#visitAction').val('add'); $('#visitIdInput').val('');
+        $('#visitModalLabel').text('Schedule new visit'); $('#saveVisitBtn').text('Save visit');
+    }
+    function openEditModal(id) {
+        const visit = visits.find(v => v.id == id);
+        if (!visit) return;
+        $('#visitAction').val('edit'); $('#visitIdInput').val(visit.id);
+        $('#tsSelect').val(visit.ts_id);
+        $('#visitDate').val(visit.date).removeAttr('min');
+        $('#visitTime').val(visit.time); $('#visitNotes').val(visit.notes);
+        $('#visitModalLabel').text('Edit visit'); $('#saveVisitBtn').text('Update visit');
+        $('#visitModal').modal('show');
+    }
+    function deleteVisit(id) {
+        if (confirm('Delete this visit? This cannot be undone.')) {
+            $('#deleteVisitId').val(id); $('#deleteForm').submit();
         }
-
-        function openAddModal() {
-            $('#visitForm')[0].reset();
-            $('#visitAction').val('add');
-            $('#visitIdInput').val('');
-            $('#visitModalLabel').text('Schedule New Visit');
-            $('#saveVisitBtn').text('Save Visit');
-        }
-
-        function openEditModal(id) {
-            const visit = visits.find(v => v.id == id);
-            if (!visit) return;
-
-            $('#visitAction').val('edit');
-            $('#visitIdInput').val(visit.id);
-            $('#tsSelect').val(visit.ts_id);
-            $('#visitDate').val(visit.date);
-            $('#visitDate').removeAttr('min'); // allow saving edits from the past
-            $('#visitTime').val(visit.time);
-            $('#visitNotes').val(visit.notes);
-
-            $('#visitModalLabel').text('Edit Visit');
-            $('#saveVisitBtn').text('Update Visit');
-            $('#visitModal').modal('show');
-        }
-
-        function deleteVisit(id) {
-            if (confirm("Are you sure you want to delete this visit?")) {
-                $('#deleteVisitId').val(id);
-                $('#deleteForm').submit();
-            }
-        }
-    </script>
-</body>
-
-</html>
+    }
+</script>
+<?php
+$tl_foot_extra = ob_get_clean();
+include 'includes/footer.php';
