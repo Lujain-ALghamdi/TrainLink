@@ -1,8 +1,47 @@
+# ---- Editor / IDE ----
 .idea/
 .vscode/
+*.iml
+*.sublime-*
+nbproject/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Logs / temp ----
+*.log
+*.tmp
+*.bak
+*.orig
+*~
+
+# ---- Secrets / local config (NEVER commit) ----
+.env
+.env.*
+**/db.local.php
+**/db.config.php
+**/*.secret.php
+*.pem
+*.key
+
+# ---- Runtime uploads (user-generated content, not source) ----
 uploads/cv/
 uploads/cvs/
 uploads/reports/
-*.log
-.DS_Store
-Thumbs.db
+src/uploads/cv/
+src/uploads/cvs/
+src/uploads/reports/
+
+# Logos: keep only the project's fictional-brand SVGs, ignore user uploads
+src/uploads/logos/*
+!src/uploads/logos/vertex-digital.svg
+!src/uploads/logos/corelink-technologies.svg
+!src/uploads/logos/orbit-systems.svg
+!src/uploads/logos/.gitkeep
+uploads/logos/*
+!uploads/logos/vertex-digital.svg
+!uploads/logos/corelink-technologies.svg
+!uploads/logos/orbit-systems.svg
+!uploads/logos/.gitkeep
